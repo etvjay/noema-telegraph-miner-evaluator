@@ -109,7 +109,7 @@ test("resolve: NVDAON as a tokenized equity with sourced rights", () => {
   assert.notEqual(bare.object.id, object.id);
 });
 
-test("resolve: NVDAX fixture resolves as a tokenized equity (rights not evaluated)", () => {
+test("resolve: NVDAX fixture resolves as a tokenized equity with sourced rights", () => {
   const { object, known, validationViolations } = resolve(registry, {
     contract: NVDAX, chain: "ethereum",
   });
@@ -118,10 +118,29 @@ test("resolve: NVDAX fixture resolves as a tokenized equity (rights not evaluate
   assert.equal(object.classification.primary, "TOKENIZED_EQUITY");
   assert.equal(object.economics.values.holders_count, 2436);
   assert.ok(Math.abs(object.economics.values.total_supply_whole_tokens - 110303.610088) < 0.001);
-  // Rights deliberately NOT evaluated for NVDAX in this build: the object
-  // says so (empty claimRefs + "NOT evaluated" terms), exactly like OUSG.
+  // Backing + eligibility are SOURCED from Kraken's xStocks FAQ (2026-11-11);
+  // the share class is a tracker certificate with no shareholder rights.
+  for (const property of ["backing", "restriction"]) {
+    const cl = object.claims.find((c) => c.property === property);
+    assert.ok(cl, `missing ${property} claim`);
+    assert.equal(cl.state, "SOURCED", `${property} claim must be SOURCED, never VERIFIED without an attestation`);
+    assert.ok(cl.evidenceRefs.length > 0, `${property} claim needs an evidence ref`);
+  }
+  assert.ok(object.obligations[0].claimRefs.includes(object.claims.find((c) => c.property === "backing").id));
+  assert.ok(object.restrictions[0].claimRefs.includes(object.claims.find((c) => c.property === "restriction").id));
+  // Redemption stays NOT evaluated: no verbatim primary excerpt was
+  // retrieved (Backed's legal docs were access-restricted from the build
+  // environment), so the redemption right keeps empty claimRefs and no
+  // redemption claim is asserted — the $5,000 minimum in secondary
+  // summaries is NOT claimed here.
   assert.deepEqual(object.rights[0].claimRefs, []);
   assert.equal(object.rights[0].terms.evaluated, false);
+  assert.equal(object.claims.find((c) => c.property === "redemption"), undefined);
+  // No dated proof-of-reserves report was bundled, but the FAQ states it
+  // is published weekly — so there is no UNKNOWN attestation claim either;
+  // the backing claim is SOURCED, never ATTESTED, and the object stays RESOLVED.
+  assert.equal(object.claims.find((c) => c.property === "reserve_attestation"), undefined);
+  assert.equal(object.status, "RESOLVED");
 });
 
 test("intent: NVDAON/NVDAX answer from the labelled registry (snapshot, no live lookup)", async () => {

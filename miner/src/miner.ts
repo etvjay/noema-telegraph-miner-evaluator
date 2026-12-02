@@ -95,9 +95,9 @@ export interface AssetFixture {
   reserve_attestation: null;
   sanctions_list: null;
   audit: null;
-  /** Issuer-documented rights terms (NVDAON only in this build). Absent
+  /** Issuer-documented rights terms (NVDAON, NVDAX and USDC in this build). Absent
    *  means the rights dimension is NOT evaluated: the object says so
-   *  (empty claimRefs + "NOT evaluated" terms), exactly like USDC. */
+   *  (empty claimRefs + "NOT evaluated" terms), exactly like OUSG and USDY. */
   rights_terms?: RightsTerms;
 }
 
@@ -397,7 +397,7 @@ export function buildObjectForAsset(
   // an attestation ref. A failed attestation retrieval becomes an
   // UNKNOWN claim with its retrieval-attempt evidence, so the object
   // says what it looked for and did not find instead of staying silent.
-  // Without terms (USDC/OUSG/USDY/NVDAX) the rights/obligations/
+  // Without terms (OUSG/USDY) the rights/obligations/
   // restrictions keep the "NOT evaluated" notes and empty claimRefs.
   const rightsTerms = asset.rights_terms;
   const redemptionTerms = rightsTerms?.redemption;

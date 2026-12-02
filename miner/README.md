@@ -254,6 +254,8 @@ miner/
    per Noema M16 (every answer names its evidence). The scored fields
    themselves match the live intent schemas exactly.
 5. **`rights`/`obligations` for registry assets carry explicit
-   "NOT evaluated" terms** rather than asserted redemption/backing terms,
-   because no primary-document evaluation was performed in this build.
-   Asserting them would be inventing evidence.
+   "NOT evaluated" terms** where no primary-document evaluation was
+   performed (OUSG, USDY in this build). NVDAON, NVDAX and USDC rights
+   are evaluated from primary documents (Ondo docs, Kraken xStocks FAQ,
+   Circle transparency/blog) and hashed in as SOURCED evidence —
+   asserting unevaluated terms would be inventing evidence.
