@@ -1,0 +1,51 @@
+# Noema evaluator — LoRA training config
+#
+# Foundation model (pinned by Telegraph; re-confirm hashes from
+# foundation/foundation.json at build time — a foundation update
+# supersedes adapters built on the old one):
+#   MiniCheck-DeBERTa-v3-Large, lytang/MiniCheck-DeBERTa-v3-Large
+#   rev 2f2d01a54fa022a7ffadb76260e1ea8bc88c82bb
+#   sha256 675c4647469e021e184631ad5bf2b68ca518fcdc192100eee439a420a757300c
+# Adapter: safetensors, __metadata__ abi=lora-v2, format_version=2,
+# rank 1-16, <= 64 MiB. Pairwise reward = logit[1] - logit[0].
+
+foundation_model: "lytang/MiniCheck-DeBERTa-v3-Large"
+foundation_revision: "2f2d01a54fa022a7ffadb76260e1ea8bc88c82bb"
+foundation_sha256: "675c4647469e021e184631ad5bf2b68ca518fcdc192100eee439a420a757300c"
+
+# Train one adapter per intent family, in target order (ADAPTER-PLAN.md §5).
+# TOKEN_HOLDER_COUNT first (no incumbent, 70% floor only).
+intent: "TOKEN_HOLDER_COUNT"   # then SANCTIONS_SCREENING_MATCH, then SMART_CONTRACT_AUDIT
+
+train_file: "corpus/pairs-train.jsonl"   # 150 pairs, 50 per family
+heldout_file: "corpus/pairs-heldout.jsonl"  # 30 pairs, never trained on
+seed_file: "corpus/pairs.jsonl"         # 24 seed pairs (optional extra training data)
+
+lora:
+  r: 8                 # kit default; rank 8 ~= 3.16 MB delta, 6.8 MB packaged
+  alpha: 16            # alpha = 2 * r
+  dropout: 0.05
+  target_modules: ["query_proj", "key_proj", "value_proj"]  # DeBERTa-v3 attention projections (HF names); the kit's train_adapter calls these attn.query/key/value/out
+  train_classifier_head: true   # two-class head (modules_to_save), pairwise reward logit[1] - logit[0]
+
+training:
+  learning_rate: 1.0e-05
+  epochs: 3
+  per_device_batch_size: 8
+  gradient_accumulation_steps: 2   # effective batch 16
+  max_length: 512                  # node input limit, 1-512 tokens
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  loss: "bradley_terry"            # -log sigmoid(score_chosen - score_rejected)
+  seed: 20261201
+  bf16: true                       # requires GPU; false on CPU (not recommended)
+  gradient_checkpointing: true
+
+output:
+  dir: "runs/TOKEN_HOLDER_COUNT"
+  adapter_filename: "TOKEN_HOLDER_COUNT.safetensors"
+
+# Validation gates before any registration (ADAPTER-PLAN.md §4):
+#  1. held-out ordering accuracy >= 80% (70% floor + margin)
+#  2. adapterbuild lora --score runs twice, bit-identical, prints Keccak-256
+#  3. reference-scorer agreement on the 14 corpus cases (scripts/evaluate.py)

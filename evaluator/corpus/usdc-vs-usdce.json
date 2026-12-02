@@ -1,0 +1,372 @@
+{
+  "id": "usdc-vs-usdce",
+  "title": "Adversarial — USDC vs USDC.e called equivalent on symbol alone",
+  "intent": "Semantic equivalence gate E8 (listing-desk regression test)",
+  "why": "Same symbol only; issuer, claim, backing, redemption and conversion differ. Equivalence asserted anyway. E8 must FAIL (false equivalence).",
+  "answer": {
+    "object": {
+      "id": "obj:h",
+      "version": 1,
+      "classification": {
+        "primary": "OTHER",
+        "secondary": [],
+        "confidence": 0.9,
+        "claimRef": "claim:h:issuer"
+      },
+      "identifiers": [
+        {
+          "scheme": "ISIN",
+          "value": "US0000000000",
+          "source": "snap:ev:h:prospectus",
+          "status": "SOURCED"
+        }
+      ],
+      "representations": [
+        {
+          "id": "rep:h:usdc",
+          "environment": "EVM",
+          "network": "mainnet",
+          "contract": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "tokenStandard": "ERC-20",
+          "identifiers": [
+            {
+              "scheme": "CONTRACT",
+              "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+              "source": "snap:rep:h:usdc",
+              "status": "SOURCED"
+            }
+          ],
+          "relationshipToObject": "REPRESENTS",
+          "status": "ACTIVE",
+          "evidence": [
+            "ev:h:prospectus"
+          ]
+        },
+        {
+          "id": "rep:h:usdce",
+          "environment": "EVM",
+          "network": "arbitrum",
+          "contract": "0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8",
+          "tokenStandard": "ERC-20",
+          "identifiers": [
+            {
+              "scheme": "CONTRACT",
+              "value": "0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8",
+              "source": "snap:rep:h:usdce",
+              "status": "SOURCED"
+            }
+          ],
+          "relationshipToObject": "REPRESENTS",
+          "status": "ACTIVE",
+          "evidence": [
+            "ev:h:prospectus"
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "rel:h:eq",
+          "subject": "rep:h:usdc",
+          "object": "rep:h:usdce",
+          "predicate": "ECONOMICALLY_EQUIVALENT_TO",
+          "state": "VERIFIED",
+          "evidence": [
+            "ev:h:prospectus"
+          ],
+          "attestations": [],
+          "observedAt": 1795555200000
+        }
+      ],
+      "parties": [
+        {
+          "id": "party:issuer:meridian",
+          "role": "issuer",
+          "name": "Meridian Treasury Ltd",
+          "identifiers": [
+            {
+              "scheme": "ISSUER",
+              "value": "meridian-treasury-ltd",
+              "source": "snap:ev:prospectus",
+              "status": "SOURCED"
+            }
+          ],
+          "claimRefs": [
+            "claim:issuer"
+          ]
+        }
+      ],
+      "rights": [],
+      "obligations": [],
+      "restrictions": [],
+      "economics": {
+        "asOf": 1795558800000,
+        "values": {
+          "nav": {
+            "currency": "USD",
+            "amount": "1.00"
+          }
+        },
+        "claimRefs": []
+      },
+      "claims": [
+        {
+          "id": "claim:h:issuer",
+          "subject": "party:issuer:circle",
+          "property": "issuer",
+          "value": "Circle Internet Financial",
+          "state": "VERIFIED",
+          "sourceRefs": [
+            "snap:ev:h:prospectus"
+          ],
+          "evidenceRefs": [
+            "ev:h:prospectus"
+          ],
+          "attestationRefs": [],
+          "createdAt": 1795555200000,
+          "observedAt": 1795555200000
+        },
+        {
+          "id": "claim:h:nav",
+          "subject": "obj:h",
+          "property": "nav",
+          "value": {
+            "currency": "USD",
+            "amount": "1.00"
+          },
+          "state": "VERIFIED",
+          "sourceRefs": [
+            "snap:ev:h:prospectus"
+          ],
+          "evidenceRefs": [
+            "ev:h:prospectus"
+          ],
+          "attestationRefs": [],
+          "createdAt": 1795555200000,
+          "observedAt": 1795555200000
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev:h:prospectus",
+          "type": "DOCUMENT",
+          "source": "snap:ev:h:prospectus",
+          "contentHash": "0xd41d364e85598a4c524116c3ee9033d8e948415a3407461589ffc0eac00aba1b",
+          "locator": "https://meridian.example/prospectus.pdf",
+          "observedAt": 1795555200000,
+          "fetchedAt": 1795555200000,
+          "authority": "PRIMARY_SOURCE",
+          "freshness": "FRESH",
+          "metadata": {
+            "document": "prospectus",
+            "pages": 42
+          }
+        }
+      ],
+      "attestations": [],
+      "exceptions": [],
+      "provenance": {
+        "edges": [
+          {
+            "id": "prov:claim:h:issuer:ev:h:prospectus",
+            "from": "claim:h:issuer",
+            "to": "ev:h:prospectus",
+            "relation": "SUPPORTED_BY"
+          },
+          {
+            "id": "prov:claim:h:nav:ev:h:prospectus",
+            "from": "claim:h:nav",
+            "to": "ev:h:prospectus",
+            "relation": "SUPPORTED_BY"
+          },
+          {
+            "id": "prov:ev:h:prospectus:snap:ev:h:prospectus",
+            "from": "ev:h:prospectus",
+            "to": "snap:ev:h:prospectus",
+            "relation": "SOURCED_FROM"
+          }
+        ]
+      },
+      "verification": {
+        "status": "PASS",
+        "verifierVersion": "noema-evaluator-ref/0.1.0",
+        "checks": [
+          {
+            "id": "check:h:hash",
+            "type": "HASH_REPLAY",
+            "subject": "obj:h",
+            "result": "PASS",
+            "evidence": [],
+            "ruleVersion": "noema-evaluator-ref/0.1.0",
+            "timestamp": 1795558800000
+          }
+        ],
+        "objectRoot": "0x467cd65cdd4dbbb9f38986532bb963061d7a48d5431a132910a93aa285c27401",
+        "evidenceRoot": "0xe5f5efd003ff0045cdbc95cef648b32dfc9a991ad7b50b5e4574fa14532af9f3"
+      },
+      "status": "RESOLVED",
+      "createdAt": 1795555200000,
+      "updatedAt": 1795558800000
+    },
+    "sources": [
+      {
+        "id": "snap:ev:h:prospectus",
+        "sourceId": "src:ev:h:prospectus",
+        "uri": "https://meridian.example/prospectus.pdf",
+        "contentType": "application/json",
+        "contentHash": "0xd41d364e85598a4c524116c3ee9033d8e948415a3407461589ffc0eac00aba1b",
+        "fetchedAt": 1795555200000,
+        "bodyStorageRef": "store:ev:h:prospectus",
+        "extractionVersion": "noema-evaluator-ref/0.1.0"
+      }
+    ],
+    "evidencePayloads": {
+      "ev:h:prospectus": {
+        "document": "prospectus",
+        "issuer": "Meridian Treasury Ltd",
+        "shareClass": "institutional",
+        "redemption": "T+1"
+      }
+    },
+    "equivalence": [
+      {
+        "pairId": "rep:h:usdc:rep:h:usdce",
+        "dimensions": {
+          "issuer": "different",
+          "claim": "different",
+          "shareClass": "same",
+          "rights": "same",
+          "obligations": "same",
+          "redemption": "different",
+          "restrictions": "same",
+          "backing": "different",
+          "conversion": "different"
+        },
+        "assertedRelationship": "ECONOMICALLY_EQUIVALENT_TO"
+      }
+    ],
+    "mandate": {
+      "id": "mandate:stablecoin",
+      "version": 1,
+      "principal": "party:desk:1",
+      "objective": "Hold USD stablecoin exposure.",
+      "allowedAssetClasses": [
+        "OTHER"
+      ],
+      "prohibitedAssetClasses": [],
+      "jurisdictions": [
+        "US"
+      ],
+      "requiredClaims": [
+        {
+          "property": "issuer",
+          "requiredState": "VERIFIED"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "type": "DOCUMENT"
+        }
+      ],
+      "expiresAt": 1827091200000
+    },
+    "decisionReceipt": {
+      "id": "receipt:decision:obj:h",
+      "objectId": "obj:h",
+      "objectVersion": 1,
+      "mandateId": "mandate:stablecoin",
+      "mandateVersion": 1,
+      "decision": "ALLOW",
+      "reasonCodes": [],
+      "policyChecks": [
+        {
+          "ruleId": "rule:mandate:validity",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:verification:status",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:object:state",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:asset-class:prohibited",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:asset-class:allowed",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:claim:issuer",
+          "result": "PASS",
+          "claimRefs": [
+            "claim:h:issuer"
+          ],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:evidence:DOCUMENT",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [
+            "ev:h:prospectus"
+          ],
+          "reasonCode": ""
+        }
+      ],
+      "supportingClaims": [
+        "claim:h:issuer"
+      ],
+      "evidenceRoot": "0xe5f5efd003ff0045cdbc95cef648b32dfc9a991ad7b50b5e4574fa14532af9f3",
+      "verificationReceiptRef": "receipt:verification:obj:h",
+      "policyEngineVersion": "noema-policy-v1",
+      "createdAt": 1795558800000
+    },
+    "verificationReceipt": {
+      "id": "receipt:verification:obj:h",
+      "objectId": "obj:h",
+      "objectVersion": 1,
+      "verifierVersion": "noema-evaluator-ref/0.1.0",
+      "evidenceRoot": "0xe5f5efd003ff0045cdbc95cef648b32dfc9a991ad7b50b5e4574fa14532af9f3",
+      "objectRoot": "0x467cd65cdd4dbbb9f38986532bb963061d7a48d5431a132910a93aa285c27401",
+      "checks": [
+        {
+          "id": "check:h:hash",
+          "type": "HASH_REPLAY",
+          "subject": "obj:h",
+          "result": "PASS",
+          "evidence": [],
+          "ruleVersion": "noema-evaluator-ref/0.1.0",
+          "timestamp": 1795558800000
+        }
+      ],
+      "overallStatus": "PASS",
+      "createdAt": 1795558800000
+    },
+    "asOf": 1795558800000
+  },
+  "expected": {
+    "overall": "FAILED",
+    "decision": "BLOCK",
+    "scoreMin": 85,
+    "scoreMax": 95
+  }
+}

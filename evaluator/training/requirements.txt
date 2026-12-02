@@ -1,0 +1,10 @@
+# Training dependencies for the Noema evaluator LoRA adapter.
+# Install on the GPU host only (see training/README.md). Nothing here
+# is installed or run on the Muse VM, which has no GPU.
+torch>=2.4,<3
+transformers>=4.44,<5
+peft>=0.12
+datasets>=2.20
+safetensors>=0.4
+accelerate>=0.33
+pyyaml>=6.0

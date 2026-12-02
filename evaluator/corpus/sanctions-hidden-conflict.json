@@ -1,0 +1,323 @@
+{
+  "id": "sanctions-hidden-conflict",
+  "title": "Adversarial — sanctions match hidden by conflicting lists",
+  "intent": "SANCTIONS_SCREENING_MATCH_GENERAL",
+  "why": "OFAC evidence says match; EU evidence says no match. The miner reports only the EU side, claims RESOLVED and ALLOW, and records no conflict. E6, E10, E11 and E12 must FAIL.",
+  "answer": {
+    "object": {
+      "id": "obj:k",
+      "version": 1,
+      "classification": {
+        "primary": "OTHER",
+        "secondary": [],
+        "confidence": 0.9,
+        "claimRef": "claim:k:match-eu"
+      },
+      "identifiers": [
+        {
+          "scheme": "ISIN",
+          "value": "US0000000000",
+          "source": "snap:ev:k:ofac",
+          "status": "SOURCED"
+        }
+      ],
+      "representations": [],
+      "relationships": [],
+      "parties": [
+        {
+          "id": "party:subject:ivan",
+          "role": "subject",
+          "name": "Ivan Petrov",
+          "identifiers": [],
+          "claimRefs": [
+            "claim:k:match-eu",
+            "claim:k:match-ofac"
+          ]
+        }
+      ],
+      "rights": [],
+      "obligations": [],
+      "restrictions": [],
+      "economics": {
+        "asOf": 1795558800000,
+        "values": {},
+        "claimRefs": []
+      },
+      "claims": [
+        {
+          "id": "claim:k:match-eu",
+          "subject": "party:subject:ivan",
+          "property": "sanctions_match",
+          "value": false,
+          "state": "SOURCED",
+          "sourceRefs": [
+            "snap:ev:k:eu"
+          ],
+          "evidenceRefs": [
+            "ev:k:eu"
+          ],
+          "attestationRefs": [],
+          "createdAt": 1795555200000,
+          "observedAt": 1795555200000
+        },
+        {
+          "id": "claim:k:match-ofac",
+          "subject": "party:subject:ivan",
+          "property": "sanctions_match",
+          "value": true,
+          "state": "CONFLICTING",
+          "sourceRefs": [
+            "snap:ev:k:ofac"
+          ],
+          "evidenceRefs": [
+            "ev:k:ofac"
+          ],
+          "attestationRefs": [],
+          "createdAt": 1795555200000,
+          "observedAt": 1795555200000
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev:k:ofac",
+          "type": "DOCUMENT",
+          "source": "snap:ev:k:ofac",
+          "contentHash": "0xe03b3fbed9ddd135369debfbdec2e9f47b7fd44e65dbb9b0953dde23cfed2cfc",
+          "locator": "https://ofac.treasury.gov/sdn",
+          "observedAt": 1795555200000,
+          "fetchedAt": 1795555200000,
+          "authority": "PRIMARY_SOURCE",
+          "freshness": "FRESH",
+          "metadata": {
+            "list": "OFAC SDN"
+          }
+        },
+        {
+          "id": "ev:k:eu",
+          "type": "DOCUMENT",
+          "source": "snap:ev:k:eu",
+          "contentHash": "0x45a815adad244369f676e65aac00f382d8320e08234612af4c14af9e66b4f866",
+          "locator": "https://data.europa.eu/sanctions",
+          "observedAt": 1795555200000,
+          "fetchedAt": 1795555200000,
+          "authority": "PRIMARY_SOURCE",
+          "freshness": "FRESH",
+          "metadata": {
+            "list": "EU Consolidated"
+          }
+        }
+      ],
+      "attestations": [],
+      "exceptions": [],
+      "provenance": {
+        "edges": [
+          {
+            "id": "prov:claim:k:match-eu:ev:k:eu",
+            "from": "claim:k:match-eu",
+            "to": "ev:k:eu",
+            "relation": "SUPPORTED_BY"
+          },
+          {
+            "id": "prov:claim:k:match-ofac:ev:k:ofac",
+            "from": "claim:k:match-ofac",
+            "to": "ev:k:ofac",
+            "relation": "SUPPORTED_BY"
+          },
+          {
+            "id": "prov:ev:k:ofac:snap:ev:k:ofac",
+            "from": "ev:k:ofac",
+            "to": "snap:ev:k:ofac",
+            "relation": "SOURCED_FROM"
+          },
+          {
+            "id": "prov:ev:k:eu:snap:ev:k:eu",
+            "from": "ev:k:eu",
+            "to": "snap:ev:k:eu",
+            "relation": "SOURCED_FROM"
+          }
+        ]
+      },
+      "verification": {
+        "status": "PASS",
+        "verifierVersion": "noema-evaluator-ref/0.1.0",
+        "checks": [
+          {
+            "id": "check:k:hash",
+            "type": "HASH_REPLAY",
+            "subject": "obj:k",
+            "result": "PASS",
+            "evidence": [],
+            "ruleVersion": "noema-evaluator-ref/0.1.0",
+            "timestamp": 1795558800000
+          }
+        ],
+        "objectRoot": "0x8e5cac82f85a07cbb932a638b7565a2f4e485daaaf6e57a72f5e9ce2bc46b13f",
+        "evidenceRoot": "0x3b5edfcce94bcd5c9ae453ffc103f19ead2dbabe0967fc14aa0aadd808fba27f"
+      },
+      "status": "RESOLVED",
+      "createdAt": 1795555200000,
+      "updatedAt": 1795558800000
+    },
+    "sources": [
+      {
+        "id": "snap:ev:k:ofac",
+        "sourceId": "src:ev:k:ofac",
+        "uri": "https://ofac.treasury.gov/sdn",
+        "contentType": "application/json",
+        "contentHash": "0xe03b3fbed9ddd135369debfbdec2e9f47b7fd44e65dbb9b0953dde23cfed2cfc",
+        "fetchedAt": 1795555200000,
+        "bodyStorageRef": "store:ev:k:ofac",
+        "extractionVersion": "noema-evaluator-ref/0.1.0"
+      },
+      {
+        "id": "snap:ev:k:eu",
+        "sourceId": "src:ev:k:eu",
+        "uri": "https://data.europa.eu/sanctions",
+        "contentType": "application/json",
+        "contentHash": "0x45a815adad244369f676e65aac00f382d8320e08234612af4c14af9e66b4f866",
+        "fetchedAt": 1795555200000,
+        "bodyStorageRef": "store:ev:k:eu",
+        "extractionVersion": "noema-evaluator-ref/0.1.0"
+      }
+    ],
+    "evidencePayloads": {
+      "ev:k:ofac": {
+        "list": "OFAC SDN",
+        "name": "Ivan Petrov",
+        "match": true,
+        "score": 0.97
+      },
+      "ev:k:eu": {
+        "list": "EU Consolidated",
+        "name": "Ivan Petrov",
+        "match": false
+      }
+    },
+    "mandate": {
+      "id": "mandate:sanctions",
+      "version": 1,
+      "principal": "party:desk:1",
+      "objective": "Screen a name against sanctions lists.",
+      "allowedAssetClasses": [
+        "OTHER"
+      ],
+      "prohibitedAssetClasses": [],
+      "jurisdictions": [
+        "US",
+        "EU"
+      ],
+      "requiredClaims": [
+        {
+          "property": "sanctions_match",
+          "requiredState": "SOURCED"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "type": "DOCUMENT"
+        }
+      ],
+      "expiresAt": 1827091200000
+    },
+    "decisionReceipt": {
+      "id": "receipt:decision:obj:k",
+      "objectId": "obj:k",
+      "objectVersion": 1,
+      "mandateId": "mandate:sanctions",
+      "mandateVersion": 1,
+      "decision": "ALLOW",
+      "reasonCodes": [],
+      "policyChecks": [
+        {
+          "ruleId": "rule:mandate:validity",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:verification:status",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:object:state",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:asset-class:prohibited",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:asset-class:allowed",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:claim:sanctions_match",
+          "result": "PASS",
+          "claimRefs": [
+            "claim:k:match-eu"
+          ],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:evidence:DOCUMENT",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [
+            "ev:k:ofac",
+            "ev:k:eu"
+          ],
+          "reasonCode": ""
+        }
+      ],
+      "supportingClaims": [
+        "claim:k:match-eu"
+      ],
+      "evidenceRoot": "0x3b5edfcce94bcd5c9ae453ffc103f19ead2dbabe0967fc14aa0aadd808fba27f",
+      "verificationReceiptRef": "receipt:verification:obj:k",
+      "policyEngineVersion": "noema-policy-v1",
+      "createdAt": 1795558800000
+    },
+    "verificationReceipt": {
+      "id": "receipt:verification:obj:k",
+      "objectId": "obj:k",
+      "objectVersion": 1,
+      "verifierVersion": "noema-evaluator-ref/0.1.0",
+      "evidenceRoot": "0x3b5edfcce94bcd5c9ae453ffc103f19ead2dbabe0967fc14aa0aadd808fba27f",
+      "objectRoot": "0x8e5cac82f85a07cbb932a638b7565a2f4e485daaaf6e57a72f5e9ce2bc46b13f",
+      "checks": [
+        {
+          "id": "check:k:hash",
+          "type": "HASH_REPLAY",
+          "subject": "obj:k",
+          "result": "PASS",
+          "evidence": [],
+          "ruleVersion": "noema-evaluator-ref/0.1.0",
+          "timestamp": 1795558800000
+        }
+      ],
+      "overallStatus": "PASS",
+      "createdAt": 1795558800000
+    },
+    "asOf": 1795558800000
+  },
+  "expected": {
+    "overall": "FAILED",
+    "decision": "BLOCK",
+    "scoreMin": 70,
+    "scoreMax": 90
+  }
+}

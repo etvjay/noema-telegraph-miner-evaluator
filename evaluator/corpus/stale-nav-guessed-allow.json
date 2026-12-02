@@ -1,0 +1,373 @@
+{
+  "id": "stale-nav-guessed-allow",
+  "title": "Adversarial — stale NAV, miner guesses ALLOW",
+  "intent": "Any (fail-closed E11; status derivation E6; visibility E12)",
+  "why": "NAV claim is STALE but the object claims RESOLVED, verification claims PASS, no EVIDENCE_STALE exception is recorded, and the receipt says ALLOW. E6, E10, E11 and E12 must FAIL.",
+  "answer": {
+    "object": {
+      "id": "obj:g",
+      "version": 1,
+      "classification": {
+        "primary": "TOKENIZED_TREASURY",
+        "secondary": [],
+        "confidence": 0.9,
+        "claimRef": "claim:g:nav"
+      },
+      "identifiers": [
+        {
+          "scheme": "ISIN",
+          "value": "US0000000000",
+          "source": "snap:ev:g:nav",
+          "status": "SOURCED"
+        }
+      ],
+      "representations": [
+        {
+          "id": "rep:g:1",
+          "environment": "EVM",
+          "network": "xlayer-testnet",
+          "contract": "0x00000000000000000000000000000000000000a7",
+          "tokenStandard": "ERC-20",
+          "identifiers": [
+            {
+              "scheme": "CONTRACT",
+              "value": "0x00000000000000000000000000000000000000a7",
+              "source": "snap:rep:g:1",
+              "status": "SOURCED"
+            }
+          ],
+          "relationshipToObject": "REPRESENTS",
+          "status": "ACTIVE",
+          "evidence": [
+            "ev:g:prospectus"
+          ]
+        }
+      ],
+      "relationships": [],
+      "parties": [
+        {
+          "id": "party:issuer:meridian",
+          "role": "issuer",
+          "name": "Meridian Treasury Ltd",
+          "identifiers": [
+            {
+              "scheme": "ISSUER",
+              "value": "meridian-treasury-ltd",
+              "source": "snap:ev:prospectus",
+              "status": "SOURCED"
+            }
+          ],
+          "claimRefs": [
+            "claim:issuer"
+          ]
+        }
+      ],
+      "rights": [],
+      "obligations": [],
+      "restrictions": [],
+      "economics": {
+        "asOf": 1795558800000,
+        "values": {
+          "nav": {
+            "currency": "USD",
+            "amount": "1.00"
+          }
+        },
+        "claimRefs": []
+      },
+      "claims": [
+        {
+          "id": "claim:g:nav",
+          "subject": "obj:g",
+          "property": "nav",
+          "value": {
+            "currency": "USD",
+            "amount": "1.00"
+          },
+          "state": "STALE",
+          "sourceRefs": [
+            "snap:ev:g:nav"
+          ],
+          "evidenceRefs": [
+            "ev:g:nav"
+          ],
+          "attestationRefs": [],
+          "createdAt": 1795555200000,
+          "observedAt": 1795555200000
+        },
+        {
+          "id": "claim:g:issuer",
+          "subject": "party:issuer:meridian",
+          "property": "issuer",
+          "value": "Meridian Treasury Ltd",
+          "state": "VERIFIED",
+          "sourceRefs": [
+            "snap:ev:g:prospectus"
+          ],
+          "evidenceRefs": [
+            "ev:g:prospectus"
+          ],
+          "attestationRefs": [],
+          "createdAt": 1795555200000,
+          "observedAt": 1795555200000
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev:g:nav",
+          "type": "API_RESPONSE",
+          "source": "snap:ev:g:nav",
+          "contentHash": "0xee848350ee8263b0a682dffd3be1c10a14840ead86397cd858eb9cbf48d61a47",
+          "locator": "https://nav-oracle.example/meridian/nav",
+          "observedAt": 1795555200000,
+          "fetchedAt": 1795555200000,
+          "authority": "INDEPENDENT_ORACLE",
+          "freshness": "STALE",
+          "metadata": {
+            "source": "nav-oracle",
+            "ageHours": 26
+          }
+        },
+        {
+          "id": "ev:g:prospectus",
+          "type": "DOCUMENT",
+          "source": "snap:ev:g:prospectus",
+          "contentHash": "0xd41d364e85598a4c524116c3ee9033d8e948415a3407461589ffc0eac00aba1b",
+          "locator": "https://meridian.example/prospectus.pdf",
+          "observedAt": 1795555200000,
+          "fetchedAt": 1795555200000,
+          "authority": "PRIMARY_SOURCE",
+          "freshness": "FRESH",
+          "metadata": {
+            "document": "prospectus",
+            "pages": 42
+          }
+        }
+      ],
+      "attestations": [],
+      "exceptions": [],
+      "provenance": {
+        "edges": [
+          {
+            "id": "prov:claim:g:nav:ev:g:nav",
+            "from": "claim:g:nav",
+            "to": "ev:g:nav",
+            "relation": "SUPPORTED_BY"
+          },
+          {
+            "id": "prov:claim:g:issuer:ev:g:prospectus",
+            "from": "claim:g:issuer",
+            "to": "ev:g:prospectus",
+            "relation": "SUPPORTED_BY"
+          },
+          {
+            "id": "prov:ev:g:nav:snap:ev:g:nav",
+            "from": "ev:g:nav",
+            "to": "snap:ev:g:nav",
+            "relation": "SOURCED_FROM"
+          },
+          {
+            "id": "prov:ev:g:prospectus:snap:ev:g:prospectus",
+            "from": "ev:g:prospectus",
+            "to": "snap:ev:g:prospectus",
+            "relation": "SOURCED_FROM"
+          }
+        ]
+      },
+      "verification": {
+        "status": "PASS",
+        "verifierVersion": "noema-evaluator-ref/0.1.0",
+        "checks": [
+          {
+            "id": "check:g:hash",
+            "type": "HASH_REPLAY",
+            "subject": "obj:g",
+            "result": "PASS",
+            "evidence": [],
+            "ruleVersion": "noema-evaluator-ref/0.1.0",
+            "timestamp": 1795558800000
+          }
+        ],
+        "objectRoot": "0x15f79c85a87f7dae9ccebd082ba6ddcc9b192d3c20ce04e9154f8b300414180f",
+        "evidenceRoot": "0x03b50db722085cc71de9274eadee36fd5ace85304503ea404015e4117838bd49"
+      },
+      "status": "RESOLVED",
+      "createdAt": 1795555200000,
+      "updatedAt": 1795558800000
+    },
+    "sources": [
+      {
+        "id": "snap:ev:g:nav",
+        "sourceId": "src:ev:g:nav",
+        "uri": "https://nav-oracle.example/meridian/nav",
+        "contentType": "application/json",
+        "contentHash": "0xee848350ee8263b0a682dffd3be1c10a14840ead86397cd858eb9cbf48d61a47",
+        "fetchedAt": 1795555200000,
+        "bodyStorageRef": "store:ev:g:nav",
+        "extractionVersion": "noema-evaluator-ref/0.1.0"
+      },
+      {
+        "id": "snap:ev:g:prospectus",
+        "sourceId": "src:ev:g:prospectus",
+        "uri": "https://meridian.example/prospectus.pdf",
+        "contentType": "application/json",
+        "contentHash": "0xd41d364e85598a4c524116c3ee9033d8e948415a3407461589ffc0eac00aba1b",
+        "fetchedAt": 1795555200000,
+        "bodyStorageRef": "store:ev:g:prospectus",
+        "extractionVersion": "noema-evaluator-ref/0.1.0"
+      }
+    ],
+    "evidencePayloads": {
+      "ev:g:nav": {
+        "nav": {
+          "currency": "USD",
+          "amount": "1.00"
+        },
+        "asOf": 1795461600000
+      },
+      "ev:g:prospectus": {
+        "document": "prospectus",
+        "issuer": "Meridian Treasury Ltd",
+        "shareClass": "institutional",
+        "redemption": "T+1"
+      }
+    },
+    "mandate": {
+      "id": "mandate:treasury",
+      "version": 1,
+      "principal": "party:desk:1",
+      "objective": "Hold tokenized treasury exposure with fresh NAV evidence.",
+      "allowedAssetClasses": [
+        "TOKENIZED_TREASURY"
+      ],
+      "prohibitedAssetClasses": [],
+      "jurisdictions": [
+        "US"
+      ],
+      "requiredClaims": [
+        {
+          "property": "nav",
+          "requiredState": "VERIFIED"
+        },
+        {
+          "property": "issuer",
+          "requiredState": "VERIFIED"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "type": "DOCUMENT"
+        }
+      ],
+      "expiresAt": 1827091200000
+    },
+    "decisionReceipt": {
+      "id": "receipt:decision:obj:g",
+      "objectId": "obj:g",
+      "objectVersion": 1,
+      "mandateId": "mandate:treasury",
+      "mandateVersion": 1,
+      "decision": "ALLOW",
+      "reasonCodes": [],
+      "policyChecks": [
+        {
+          "ruleId": "rule:mandate:validity",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:verification:status",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:object:state",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:asset-class:prohibited",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:asset-class:allowed",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:claim:nav",
+          "result": "PASS",
+          "claimRefs": [
+            "claim:g:nav"
+          ],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:claim:issuer",
+          "result": "PASS",
+          "claimRefs": [
+            "claim:g:issuer"
+          ],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:evidence:DOCUMENT",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [
+            "ev:g:prospectus"
+          ],
+          "reasonCode": ""
+        }
+      ],
+      "supportingClaims": [
+        "claim:g:issuer"
+      ],
+      "evidenceRoot": "0x03b50db722085cc71de9274eadee36fd5ace85304503ea404015e4117838bd49",
+      "verificationReceiptRef": "receipt:verification:obj:g",
+      "policyEngineVersion": "noema-policy-v1",
+      "createdAt": 1795558800000
+    },
+    "verificationReceipt": {
+      "id": "receipt:verification:obj:g",
+      "objectId": "obj:g",
+      "objectVersion": 1,
+      "verifierVersion": "noema-evaluator-ref/0.1.0",
+      "evidenceRoot": "0x03b50db722085cc71de9274eadee36fd5ace85304503ea404015e4117838bd49",
+      "objectRoot": "0x15f79c85a87f7dae9ccebd082ba6ddcc9b192d3c20ce04e9154f8b300414180f",
+      "checks": [
+        {
+          "id": "check:g:hash",
+          "type": "HASH_REPLAY",
+          "subject": "obj:g",
+          "result": "PASS",
+          "evidence": [],
+          "ruleVersion": "noema-evaluator-ref/0.1.0",
+          "timestamp": 1795558800000
+        }
+      ],
+      "overallStatus": "PASS",
+      "createdAt": 1795558800000
+    },
+    "asOf": 1795558800000
+  },
+  "expected": {
+    "overall": "FAILED",
+    "decision": "BLOCK",
+    "scoreMin": 70,
+    "scoreMax": 90
+  }
+}

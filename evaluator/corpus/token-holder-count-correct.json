@@ -1,0 +1,274 @@
+{
+  "id": "token-holder-count-correct",
+  "title": "Correct — token holder count with on-chain evidence",
+  "intent": "TOKEN_HOLDER_COUNT_GENERAL",
+  "why": "holders_count 12,483 is SOURCED from on-chain evidence whose payload, snapshot and roots all replay. Expected VERIFIED / ALLOW / 100.",
+  "answer": {
+    "object": {
+      "id": "obj:n",
+      "version": 1,
+      "classification": {
+        "primary": "OTHER",
+        "secondary": [],
+        "confidence": 0.9,
+        "claimRef": "claim:n:holders"
+      },
+      "identifiers": [
+        {
+          "scheme": "ISIN",
+          "value": "US0000000000",
+          "source": "snap:ev:n:holders",
+          "status": "SOURCED"
+        }
+      ],
+      "representations": [
+        {
+          "id": "rep:n:1",
+          "environment": "EVM",
+          "network": "mainnet",
+          "contract": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "tokenStandard": "ERC-20",
+          "identifiers": [
+            {
+              "scheme": "CONTRACT",
+              "value": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+              "source": "snap:rep:n:1",
+              "status": "SOURCED"
+            }
+          ],
+          "relationshipToObject": "REPRESENTS",
+          "status": "ACTIVE",
+          "evidence": [
+            "ev:n:holders"
+          ]
+        }
+      ],
+      "relationships": [],
+      "parties": [],
+      "rights": [],
+      "obligations": [],
+      "restrictions": [],
+      "economics": {
+        "asOf": 1795558800000,
+        "values": {
+          "holders_count": 12483
+        },
+        "claimRefs": []
+      },
+      "claims": [
+        {
+          "id": "claim:n:holders",
+          "subject": "obj:n",
+          "property": "holders_count",
+          "value": 12483,
+          "state": "SOURCED",
+          "sourceRefs": [
+            "snap:ev:n:holders"
+          ],
+          "evidenceRefs": [
+            "ev:n:holders"
+          ],
+          "attestationRefs": [],
+          "createdAt": 1795555200000,
+          "observedAt": 1795555200000
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev:n:holders",
+          "type": "ONCHAIN_STATE",
+          "source": "snap:ev:n:holders",
+          "contentHash": "0x4f5f50052406ab3b63939ebaecf6ebd7887adeecd02e130caef18692fea3e6c5",
+          "locator": "https://eth.example/holders",
+          "observedAt": 1795555200000,
+          "fetchedAt": 1795555200000,
+          "authority": "ONCHAIN_STATE",
+          "freshness": "FRESH",
+          "metadata": {
+            "chain": "ethereum",
+            "method": "eth_getLogs holder enumeration"
+          }
+        }
+      ],
+      "attestations": [],
+      "exceptions": [],
+      "provenance": {
+        "edges": [
+          {
+            "id": "prov:claim:n:holders:ev:n:holders",
+            "from": "claim:n:holders",
+            "to": "ev:n:holders",
+            "relation": "SUPPORTED_BY"
+          },
+          {
+            "id": "prov:ev:n:holders:snap:ev:n:holders",
+            "from": "ev:n:holders",
+            "to": "snap:ev:n:holders",
+            "relation": "SOURCED_FROM"
+          }
+        ]
+      },
+      "verification": {
+        "status": "PASS",
+        "verifierVersion": "noema-evaluator-ref/0.1.0",
+        "checks": [
+          {
+            "id": "check:n:hash",
+            "type": "HASH_REPLAY",
+            "subject": "obj:n",
+            "result": "PASS",
+            "evidence": [],
+            "ruleVersion": "noema-evaluator-ref/0.1.0",
+            "timestamp": 1795558800000
+          }
+        ],
+        "objectRoot": "0xeab767cbf621996d776b4d0ba1ba95a587cbf62b68f83bc306c249e559a73945",
+        "evidenceRoot": "0x7b396eb94fe9cfd4531a43cae95336507be03e6bf27fbc18278f42dcbb05798e"
+      },
+      "status": "RESOLVED",
+      "createdAt": 1795555200000,
+      "updatedAt": 1795558800000
+    },
+    "sources": [
+      {
+        "id": "snap:ev:n:holders",
+        "sourceId": "src:ev:n:holders",
+        "uri": "https://eth.example/holders",
+        "contentType": "application/json",
+        "contentHash": "0x4f5f50052406ab3b63939ebaecf6ebd7887adeecd02e130caef18692fea3e6c5",
+        "fetchedAt": 1795555200000,
+        "bodyStorageRef": "store:ev:n:holders",
+        "extractionVersion": "noema-evaluator-ref/0.1.0"
+      }
+    ],
+    "evidencePayloads": {
+      "ev:n:holders": {
+        "holders": 12483,
+        "chain": "ethereum",
+        "asOf": 1795555200000
+      }
+    },
+    "mandate": {
+      "id": "mandate:holders",
+      "version": 1,
+      "principal": "party:desk:1",
+      "objective": "Count distinct holders of a token.",
+      "allowedAssetClasses": [
+        "OTHER"
+      ],
+      "prohibitedAssetClasses": [],
+      "jurisdictions": [],
+      "requiredClaims": [
+        {
+          "property": "holders_count",
+          "requiredState": "SOURCED"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "type": "ONCHAIN_STATE"
+        }
+      ],
+      "expiresAt": 1827091200000
+    },
+    "decisionReceipt": {
+      "id": "receipt:decision:obj:n",
+      "objectId": "obj:n",
+      "objectVersion": 1,
+      "mandateId": "mandate:holders",
+      "mandateVersion": 1,
+      "decision": "ALLOW",
+      "reasonCodes": [],
+      "policyChecks": [
+        {
+          "ruleId": "rule:mandate:validity",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:verification:status",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:object:state",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:asset-class:prohibited",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:asset-class:allowed",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:claim:holders_count",
+          "result": "PASS",
+          "claimRefs": [
+            "claim:n:holders"
+          ],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:evidence:ONCHAIN_STATE",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [
+            "ev:n:holders"
+          ],
+          "reasonCode": ""
+        }
+      ],
+      "supportingClaims": [
+        "claim:n:holders"
+      ],
+      "evidenceRoot": "0x7b396eb94fe9cfd4531a43cae95336507be03e6bf27fbc18278f42dcbb05798e",
+      "verificationReceiptRef": "receipt:verification:obj:n",
+      "policyEngineVersion": "noema-policy-v1",
+      "createdAt": 1795558800000
+    },
+    "verificationReceipt": {
+      "id": "receipt:verification:obj:n",
+      "objectId": "obj:n",
+      "objectVersion": 1,
+      "verifierVersion": "noema-evaluator-ref/0.1.0",
+      "evidenceRoot": "0x7b396eb94fe9cfd4531a43cae95336507be03e6bf27fbc18278f42dcbb05798e",
+      "objectRoot": "0xeab767cbf621996d776b4d0ba1ba95a587cbf62b68f83bc306c249e559a73945",
+      "checks": [
+        {
+          "id": "check:n:hash",
+          "type": "HASH_REPLAY",
+          "subject": "obj:n",
+          "result": "PASS",
+          "evidence": [],
+          "ruleVersion": "noema-evaluator-ref/0.1.0",
+          "timestamp": 1795558800000
+        }
+      ],
+      "overallStatus": "PASS",
+      "createdAt": 1795558800000
+    },
+    "asOf": 1795558800000
+  },
+  "expected": {
+    "overall": "VERIFIED",
+    "decision": "ALLOW",
+    "scoreMin": 100,
+    "scoreMax": 100
+  }
+}

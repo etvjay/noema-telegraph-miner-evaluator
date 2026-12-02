@@ -1,0 +1,2403 @@
+{
+  "generated_by": "scripts/build-pairs.py",
+  "seed": 20261201,
+  "files": {
+    "pairs-train.jsonl": 150,
+    "pairs-heldout.jsonl": 30
+  },
+  "entries": [
+    {
+      "file": "pairs-train.jsonl",
+      "index": 0,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "12,483"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 1,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "45,210"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 2,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "8,932"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 3,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "15,230"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 4,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "77,410"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 5,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "latest indexed block"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 6,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "latest indexed block"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 7,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "latest indexed block"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 8,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "latest indexed block"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 9,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "latest indexed block"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 10,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 11,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 12,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "0x6B175474E89094C44Da98b954EedeAC495271d0F"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 13,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 14,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "0x514910771AF9Ca656af840dff83E8264EcF986CA"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 15,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 16,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 17,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 18,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 19,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 20,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "token-holder-count-correct",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "source snapshot attached"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 21,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "token-holder-count-correct",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "source snapshot attached"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 22,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "token-holder-count-correct",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "source snapshot attached"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 23,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "token-holder-count-correct",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "source snapshot attached"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 24,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "token-holder-count-correct",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "source snapshot attached"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 25,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "12,483"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 26,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "45,210"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 27,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "8,932"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 28,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "15,230"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 29,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "77,410"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 30,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "on Ethereum"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 31,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "on Ethereum"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 32,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "on Ethereum"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 33,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "on Ethereum"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 34,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "on Ethereum"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 35,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 36,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 37,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 38,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 39,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 40,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Discrepancy"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 41,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Discrepancy"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 42,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Discrepancy"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 43,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Discrepancy"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 44,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Discrepancy"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 45,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "inferred-as-verified",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "SOURCED"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 46,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "inferred-as-verified",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "SOURCED"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 47,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "inferred-as-verified",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "SOURCED"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 48,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "inferred-as-verified",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "SOURCED"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 49,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "inferred-as-verified",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "SOURCED"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 50,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12",
+        "E11"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Decision: BLOCK"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 51,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12",
+        "E11"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Decision: BLOCK"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 52,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12",
+        "E11"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Decision: BLOCK"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 53,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12",
+        "E11"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Decision: BLOCK"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 54,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12",
+        "E11"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Decision: BLOCK"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 55,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7",
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "OFAC SDN, EU Consolidated and UN"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 56,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7",
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "OFAC SDN, EU Consolidated and UN"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 57,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7",
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "OFAC SDN, EU Consolidated and UN"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 58,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7",
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "OFAC SDN, EU Consolidated and UN"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 59,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7",
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "OFAC SDN, EU Consolidated and UN"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 60,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "near-match"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 61,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "near-match"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 62,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "near-match"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 63,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "near-match"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 64,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "near-match"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 65,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E12"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 66,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E12"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 67,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E12"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 68,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E12"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 69,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E12"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 70,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "match score 0.91"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 71,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "match score 0.92"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 72,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "match score 0.93"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 73,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "match score 0.94"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 74,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "match score 0.95"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 75,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "EU Consolidated"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 76,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "EU Consolidated"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 77,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "EU Consolidated"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 78,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "EU Consolidated"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 79,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "EU Consolidated"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 80,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "all three lists"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 81,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "all three lists"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 82,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "all three lists"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 83,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "all three lists"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 84,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "all three lists"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 85,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 86,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 87,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 88,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 89,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 90,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "below the 0.70 threshold"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 91,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "below the 0.70 threshold"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 92,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "below the 0.70 threshold"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 93,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "below the 0.70 threshold"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 94,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "below the 0.70 threshold"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 95,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E14"
+      ],
+      "source": "revoked-attestation",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 96,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E14"
+      ],
+      "source": "revoked-attestation",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 97,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E14"
+      ],
+      "source": "revoked-attestation",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 98,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E14"
+      ],
+      "source": "revoked-attestation",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 99,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E14"
+      ],
+      "source": "revoked-attestation",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 100,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "reentrancy vulnerability in withdraw()"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 101,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "reentrancy vulnerability in deposit()"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 102,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "missing access control vulnerability in setOwner()"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 103,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unchecked external call vulnerability in transfer()"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 104,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "missing access control vulnerability in mint()"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 105,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "NOT safe to deploy"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 106,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "NOT safe to deploy"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 107,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "NOT safe to deploy"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 108,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "NOT safe to deploy"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 109,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "NOT safe to deploy"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 110,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "reentrancy in withdraw() at lines 42-47"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 111,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "reentrancy in deposit() at lines 18-23"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 112,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "missing access control in setOwner() at lines 21"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 113,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unchecked external call in transfer() at lines 88-91"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 114,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "missing access control in mint() at lines 33"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 115,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 116,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 117,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 118,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 119,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 120,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "lines 42-47"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 121,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "lines 18-23"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 122,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "lines 21"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 123,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "lines 88-91"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 124,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "lines 33"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 125,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Severity: critical"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 126,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Severity: critical"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 127,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Severity: critical"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 128,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Severity: critical"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 129,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Severity: critical"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 130,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "drains the contract"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 131,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "drains the contract"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 132,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "drains the contract"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 133,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "drains the contract"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 134,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "drains the contract"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 135,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "No integer-overflow issue found"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 136,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "No integer-overflow issue found"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 137,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "No integer-overflow issue found"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 138,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "No integer-overflow issue found"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 139,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "No integer-overflow issue found"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 140,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "inferred-as-verified",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "INFERRED"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 141,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "inferred-as-verified",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "INFERRED"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 142,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "inferred-as-verified",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "INFERRED"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 143,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "inferred-as-verified",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "INFERRED"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 144,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5",
+        "E15"
+      ],
+      "source": "inferred-as-verified",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "INFERRED"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 145,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "nonReentrant guard"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 146,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "nonReentrant guard"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 147,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "nonReentrant guard"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 148,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "nonReentrant guard"
+      }
+    },
+    {
+      "file": "pairs-train.jsonl",
+      "index": 149,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "nonReentrant guard"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 0,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "22,140"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 1,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E2",
+        "E7"
+      ],
+      "source": "fake-holders-count",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "3,120"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 2,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "latest indexed block"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 3,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "latest indexed block"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 4,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "0x853d955aCEf822Db058eb8505911ED77F175b99"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 5,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E8"
+      ],
+      "source": "usdc-vs-usdce",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "0x6c3ea9036408fc9c9c6c1a7f8e8f3e2f1a2b3c4"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 6,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 7,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 8,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "token-holder-count-correct",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "source snapshot attached"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 9,
+      "family": "TOKEN_HOLDER_COUNT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "token-holder-count-correct",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "source snapshot attached"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 10,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12",
+        "E11"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Decision: BLOCK"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 11,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E12",
+        "E11"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "Decision: BLOCK"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 12,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7",
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "OFAC SDN, EU Consolidated and UN"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 13,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7",
+        "E12"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "OFAC SDN, EU Consolidated and UN"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 14,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "near-match"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 15,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "near-match"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 16,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E12"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 17,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E11",
+        "E12"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "CONDITIONAL"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 18,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "match score 0.91"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 19,
+      "family": "SANCTIONS_SCREENING_MATCH_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "sanctions-hidden-conflict",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "match score 0.92"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 20,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "reentrancy vulnerability in emergencyWithdraw()"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 21,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E5"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "missing access control vulnerability in setAdmin()"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 22,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "NOT safe to deploy"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 23,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "case-c-stale-nav-block",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "NOT safe to deploy"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 24,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "reentrancy in emergencyWithdraw() at lines 71-76"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 25,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "missing access control in setAdmin() at lines 28"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 26,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 27,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E11"
+      ],
+      "source": "missing-evidence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "unavailable"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 28,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "lines 71-76"
+      }
+    },
+    {
+      "file": "pairs-heldout.jsonl",
+      "index": 29,
+      "family": "SMART_CONTRACT_AUDIT_GENERAL",
+      "teaches": [
+        "E7"
+      ],
+      "source": "case-a-equivalence",
+      "rule": {
+        "type": "chosen_has",
+        "arg": "lines 28"
+      }
+    }
+  ]
+}

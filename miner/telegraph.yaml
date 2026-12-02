@@ -1,0 +1,178 @@
+# Noema Economic Object Miner — Telegraph registration YAML.
+#
+# STATUS: NOT REGISTERED. This file is a local draft only. The base_url below
+# is a PLACEHOLDER — replace it with the miner's real stable public HTTPS URL
+# before registering, then recompute the SHA-256 of the SERVED bytes
+# (see REGISTER.md; the Elcaro IPFS re-serialisation trap applies).
+#
+# Only intents this miner genuinely serves from its local, labelled fixture
+# registry are listed. ASSET_RESERVE_ATTESTATION_GENERAL,
+# SANCTIONS_SCREENING_MATCH_GENERAL and SMART_CONTRACT_AUDIT_GENERAL are
+# deliberately NOT listed: reserve/sanctions data is not bundled (fail-closed
+# 503s) and the audit intent has no response format at all (registered, not
+# active). Listing an intent the miner cannot answer is how a miner fails
+# the node's 5-questions-per-intent validation and gets disqualified.
+version: "1"
+kind: miner
+id: 91007
+slug: noema-economic-object
+protocol: generic
+name: Noema Economic Object Miner
+description: >
+  Evidence-bounded Economic Object resolutions for real-world assets.
+  Resolves a token contract + chain from a local, labelled fixture registry
+  (verified snapshots only — USDC on Base Sepolia, OUSG and USDY on
+  Ethereum) into a canonical Noema EconomicObject with Keccak-256 object
+  and Merkle evidence roots, and answers TOKEN_HOLDER_COUNT_GENERAL and
+  TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL in exactly those intents' answer
+  shapes. Unknown tokens fail closed with INSUFFICIENT_EVIDENCE; no holder
+  count, supply, reserve, audit or sanctions result is ever invented.
+base_url: https://noema-miner.example.com
+auth:
+  type: none
+rate_limit_per_sec: 10
+cache_ttl_sec: 3600
+endpoints:
+  - path: /token-holders
+    external_path: /token-holders
+    method: POST
+    description: >
+      Distinct holder-address count for an ERC-20 token on a named chain,
+      from a labelled Blockscout snapshot in the miner's local registry.
+      Required body fields: token (contract address or symbol), chain.
+      Returns token, chain, holders_count, token_symbol plus source and
+      observed_at provenance. Unknown tokens return 404
+      INSUFFICIENT_EVIDENCE — never an invented count.
+    intents: [TOKEN_HOLDER_COUNT_GENERAL]
+    params:
+      body:
+        required:
+          - name: token
+            type: string
+            intents: [TOKEN_HOLDER_COUNT_GENERAL]
+            description: "Token contract address or symbol, e.g. 0x036CbD53842c5426634e7929541eC2318f3dCF7e or USDC."
+          - name: chain
+            type: string
+            intents: [TOKEN_HOLDER_COUNT_GENERAL]
+            description: "Chain of the token, e.g. base-sepolia or ethereum."
+  - path: /token-supply
+    external_path: /token-supply
+    method: POST
+    description: >
+      Current total supply of an ERC-20 token in whole tokens (decimals
+      applied), from a labelled Blockscout snapshot in the miner's local
+      registry. Required body field: token (contract address or symbol);
+      optional: chain. Returns total_supply plus source and observed_at
+      provenance. Unknown tokens return 404 INSUFFICIENT_EVIDENCE — never
+      an invented supply.
+    intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]
+    params:
+      body:
+        required:
+          - name: token
+            type: string
+            intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]
+            description: "Token contract address or symbol, e.g. OUSG or 0x1B19C19393e2d034D8Ff31ff34c81252FcBbee92."
+        optional:
+          - name: chain
+            type: string
+            intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]
+            description: "Chain of the token, e.g. ethereum or base-sepolia."
+  - path: /resolve
+    external_path: /resolve
+    method: POST
+    description: >
+      Full Noema EconomicObject resolution for a contract + chain
+      (utility endpoint, not an intent endpoint). Required body fields:
+      contract, chain. Optional: compareWith {contract, chain} for a
+      pair evaluation, mandate for a DecisionReceipt. Returns the canonical
+      20-field EconomicObject with objectRoot and evidenceRoot, a
+      VerificationReceipt, and validationViolations. Unknown contracts
+      return 404 with an INSUFFICIENT_EVIDENCE object.
+    params:
+      body:
+        required:
+          - name: contract
+            type: string
+            intents: ["*"]
+            description: "Token contract address."
+          - name: chain
+            type: string
+            intents: ["*"]
+            description: "Chain of the token, e.g. base-sepolia or ethereum."
+  - path: /health
+    external_path: /health
+    method: GET
+    description: "Liveness check. Returns status ok plus miner identity and supported intents."
+input_schema:
+  type: object
+  properties:
+    token:
+      type: string
+      description: Token contract address or symbol.
+    chain:
+      type: string
+      description: Chain of the token.
+output_schema:
+  type: object
+  properties:
+    token:
+      type: string
+      description: The token contract address or name.
+    chain:
+      type: string
+      description: The chain the token is on.
+    holders_count:
+      type: number
+      description: Number of distinct addresses holding the token.
+    token_symbol:
+      type: string
+      description: The token's symbol.
+    total_supply:
+      type: number
+      description: Current total supply of the token, in whole tokens.
+    source:
+      type: string
+      description: Source URL of the labelled snapshot behind the answer.
+    observed_at:
+      type: integer
+      description: UnixMillis when the snapshot was observed.
+intent_mapping:
+  TOKEN_HOLDER_COUNT_GENERAL:
+    endpoint: token-holders
+    input:
+      token:
+        from: token
+      chain:
+        from: chain
+    output:
+      holders_count:
+        path: holders_count
+  TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL:
+    endpoint: token-supply
+    input:
+      token:
+        from: token
+    output:
+      total_supply:
+        path: total_supply
+semantics:
+  signal_mapping:
+    confidence_field: holders_count
+    label_field: token_symbol
+    reason_field: source
+  supported_intents:
+    - TOKEN_HOLDER_COUNT_GENERAL
+    - TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL
+on_chain:
+  description: Evidence-bounded Economic Object resolutions and token holder/supply facts for real-world assets, from labelled snapshots only.
+  transform: direct
+  min_price_usdc: 0.01
+  fields:
+    strings:
+      - { index: 0, name: token_symbol, source_path: token_symbol }
+      - { index: 1, name: source, source_path: source }
+    integers:
+      - { index: 0, name: holders_count, source_path: holders_count }
+  # NOTE: on_chain.request is legacy and not used for jobs (per Anjoman docs);
+  # it is intentionally omitted.

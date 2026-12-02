@@ -1,0 +1,12 @@
+# Noema miner — Caddyfile template.
+# deploy.sh copies this to /etc/caddy/Caddyfile and replaces __DOMAIN__.
+# Caddy handles TLS automatically via Let's Encrypt (port 80 must be open
+# for the HTTP-01 challenge). The miner itself only listens on 127.0.0.1:8081.
+__DOMAIN__ {
+    reverse_proxy 127.0.0.1:8081
+    encode gzip
+    log {
+        output file /var/log/caddy/noema-miner.log
+        format json
+    }
+}

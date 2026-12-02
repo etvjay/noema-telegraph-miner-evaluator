@@ -1,0 +1,26 @@
+{
+  "dependencies": {
+    "js-sha3": "^0.9.3"
+  },
+  "description": "Noema Evaluator \u2014 deterministic TypeScript reference scorer for Telegraph miner answers. Replays canonical hashes, claim-state integrity, evidence lineage, the semantic equivalence gate, and fail-closed mandate behaviour. Reference implementation only: it cannot ship as code to the Telegraph node (see WASM.md / ADAPTER-PLAN.md).",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "name": "noema-evaluator",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "build-corpus": "npm run build && node dist/scripts/build-corpus.js",
+    "build-pairs": "python3 scripts/build-pairs.py",
+    "evaluate": "python3 scripts/evaluate.py",
+    "self-score": "npm run build && node dist/scripts/self-score.js",
+    "test": "npm run build && node --test \"dist/tests/*.test.js\""
+  },
+  "type": "module",
+  "version": "0.1.0"
+}
