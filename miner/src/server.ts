@@ -30,6 +30,7 @@ import {
   answerTotalSupply,
   loadRegistry,
   resolve,
+  type IntentAnswer,
   type Registry,
 } from "./miner.js";
 
@@ -193,7 +194,9 @@ export function createServer(registry: Registry) {
 
       const intentRoutes: Record<
         string,
-        (body: Record<string, unknown>) => ReturnType<typeof answerHolderCount>
+        (
+          body: Record<string, unknown>,
+        ) => IntentAnswer | Promise<IntentAnswer>
       > = {
         "/token-holders": (b) =>
           answerHolderCount(registry, {
@@ -217,11 +220,31 @@ export function createServer(registry: Registry) {
       };
 
       if (path in intentRoutes && (method === "POST" || method === "GET")) {
+        const started = Date.now();
         const body =
           method === "POST"
             ? await readJsonBody(req)
             : (queryParams(req) as Record<string, unknown>);
-        const out = intentRoutes[path](body);
+        const out = await intentRoutes[path](body);
+        // One-line request log (stdout -> journald): the token/chain asked
+        // and the outcome. This is how the 2026-12-02 grading rounds were
+        // diagnosed — the devnode never tells us the questions, so the
+        // miner must record them itself. No secrets ever pass through here.
+        console.log(
+          JSON.stringify({
+            ts: new Date().toISOString(),
+            route: path,
+            token:
+              asString(body.token) ??
+              asString(body.contract) ??
+              asString(body.name) ??
+              asString(body.asset) ??
+              null,
+            chain: asString(body.chain) ?? null,
+            status: out.status,
+            ms: Date.now() - started,
+          }),
+        );
         if (out.ok) sendJson(res, out.status, out.answer);
         else sendJson(res, out.status, out.error);
         return;

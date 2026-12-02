@@ -6,6 +6,9 @@
 #   placeholder base_url (https://noema-miner.example.com):
 #     04290c456c7b5df5aa9728066413c54809257817143b58315197ae63433c7e2e
 #   live base_url (https://64-177-224-185.sslip.io): see REGISTER-CHECKLIST.md
+#   live base_url + live Blockscout fallback (2026-12-02):
+#     see REGISTER-CHECKLIST.md (the hash cannot be embedded here:
+#     editing this comment changes the file's own hash)
 #   1253f3fc…: same base_url + on-chain field descriptions, but
 #     intent_mapping.endpoint used bare names (token-holders /
 #     token-supply) instead of the declared endpoint paths
@@ -36,8 +39,12 @@ description: >
   Ethereum) into a canonical Noema EconomicObject with Keccak-256 object
   and Merkle evidence roots, and answers TOKEN_HOLDER_COUNT_GENERAL and
   TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL in exactly those intents' answer
-  shapes. Unknown tokens fail closed with INSUFFICIENT_EVIDENCE; no holder
-  count, supply, reserve, audit or sanctions result is ever invented.
+  shapes. Tokens outside the labelled registry are resolved with a live
+  Blockscout read for their chain at request time (source and observed_at
+  carried in the answer); tokens with no Blockscout ERC-20 record return
+  404 INSUFFICIENT_EVIDENCE. Unknown tokens fail closed with
+  INSUFFICIENT_EVIDENCE; no holder count, supply, reserve, audit or
+  sanctions result is ever invented.
 base_url: https://64-177-224-185.sslip.io
 auth:
   type: none
@@ -49,11 +56,12 @@ endpoints:
     method: POST
     description: >
       Distinct holder-address count for an ERC-20 token on a named chain,
-      from a labelled Blockscout snapshot in the miner's local registry.
+      from a labelled Blockscout snapshot in the miner's local registry,
+      or a live Blockscout read for tokens outside the registry.
       Required body fields: token (contract address or symbol), chain.
       Returns token, chain, holders_count, token_symbol plus source and
-      observed_at provenance. Unknown tokens return 404
-      INSUFFICIENT_EVIDENCE — never an invented count.
+      observed_at provenance. Tokens with no Blockscout ERC-20 record
+      return 404 INSUFFICIENT_EVIDENCE — never an invented count.
     intents: [TOKEN_HOLDER_COUNT_GENERAL]
     params:
       body:
@@ -72,10 +80,11 @@ endpoints:
     description: >
       Current total supply of an ERC-20 token in whole tokens (decimals
       applied), from a labelled Blockscout snapshot in the miner's local
-      registry. Required body field: token (contract address or symbol);
+      registry, or a live Blockscout read for tokens outside the registry.
+      Required body field: token (contract address or symbol);
       optional: chain. Returns total_supply plus source and observed_at
-      provenance. Unknown tokens return 404 INSUFFICIENT_EVIDENCE — never
-      an invented supply.
+      provenance. Tokens with no Blockscout ERC-20 record return 404
+      INSUFFICIENT_EVIDENCE — never an invented supply.
     intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]
     params:
       body:

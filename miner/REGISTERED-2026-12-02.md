@@ -26,6 +26,12 @@ Fix applied (same task, no new bond, gas only):
 - Wallet test USDC still **900,000** ($0.90) — no new bond was taken; only gas (~0.0000000035 ETH at effective gas price 10 wei).
 - Devnode re-check ~1 min and ~6 min after the update still showed the OLD record (yaml_hash `b0a5dbcc…`, same rejection text, updated_at 2026-12-02T06:06:28Z) — expected: the node reads the chain at Sepolia's safe block (~10–15 min behind) and had not indexed block 12255056 yet. The activation watch (every 15 min) will pick up the re-validation; the next check after the safe block catches up is the one that matters.
 
+### 0.1 Second rejection — schema fix PASSED, grading failed (2026-12-02 06:27:45Z)
+
+A later devnode check (after the node re-indexed the update) shows the fixed YAML **passed schema validation** — `yaml_hash` now `1253f3fc…` — but activation was **REJECTED again** on grading. Exact reason, verbatim: "failed validation for TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL: no answer to 4 of 4 questions; at most 1 allowed. This will NOT be retried: fix the miner and re-submit the registration with updateMiner()." Grading: holders asked 5 / answered 0 / passed 0; supply asked 4 / answered 0 / passed 0. Devnode warnings, verbatim: "not eligible for TOKEN_HOLDER_COUNT_GENERAL: its intent_mapping for TOKEN_HOLDER_COUNT_GENERAL names endpoint token-holders, which it does not declare as serving TOKEN_HOLDER_COUNT_GENERAL (not routed or scored for it)" and the same for TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL / token-supply.
+
+Note for the next fix: the YAML *does* list `intents: [TOKEN_HOLDER_COUNT_GENERAL]` on the `/token-holders` endpoint and `intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]` on `/token-supply` — but `intent_mapping` names the endpoints as bare `token-holders` / `token-supply` while the endpoints declare `path: /token-holders` / `/token-supply`. The node appears to match the intent_mapping endpoint name against the declared path (with leading slash), so the bare names don't resolve and no grading question ever reached the miner. Candidate fix: use the full paths (`/token-holders`, `/token-supply`) in `intent_mapping.endpoint` — verify against the Anjoman YAML docs / a known-good miner YAML before re-submitting with `updateMiner()`. This second rejection is a separate fix from §0 and is NOT covered by this entry; the record below (§5) predates it.
+
 ## 1. Pre-flight re-checks (Phase 0, re-run 2026-12-02 ~06:57 UTC, all matched)
 
 | Check | Expected | Actual |
@@ -136,3 +142,129 @@ The `intent_mapping` named endpoints by **bare name** (`endpoint: token-holders`
 - `getMiner(6319)` read-back after update: miner, feeAddress, minPriceUsdc 10000, yamlUrl `https://64-177-224-185.sslip.io/telegraph.yaml`, yamlHash `4858c643…`, both intents — all match ✅.
 - Wallet test USDC still **900,000** ($0.90) — no new bond was taken; only gas (~0.0000044 ETH).
 - Devnode re-check immediately after the update still showed the OLD record (yaml_hash `1253f3fc…`, same rejection text, updated_at 2026-12-02T06:27:45Z) — expected: the node reads the chain at Sepolia's safe block and had not indexed block 12255196 yet. The activation watch (every 15 min, until 12:00 WAT) will pick up the re-validation; the next check after the safe block catches up is the one that matters.
+
+## 9. Third rejection + fix — live Blockscout fallback (2026-12-02 ~08:02–08:30 WAT)
+
+The endpoint-path fix DID reach the miner — the devnode re-graded
+`TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` at 07:01:51Z and **REJECTED**
+activation again. Exact reason, verbatim: "failed validation for
+TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL: no answer to 4 of 5 questions; at
+most 2 allowed. This will NOT be retried: fix the miner and re-submit
+the registration with updateMiner()." Grading detail: supply asked 5 /
+answered 1 / passed 1; `TOKEN_HOLDER_COUNT_GENERAL` still queued
+(position 21 at the time, later `cancelled` when the registration was
+updated — it re-queues after re-validation).
+
+### Root cause (confirmed, with evidence — not the routing theory)
+
+The routing fix from §8 was real but not the whole story: the devnode
+*was* reaching the miner in this round. Proof is the VPS Caddy access
+log (`/var/log/caddy/noema-miner.log`): the devnode's Go client
+(`Go-http-client/1.1`, 13.237.89.59) POSTed `/token-supply` 5 times at
+07:01:43–45Z — 4× 404 + 1× 200 — exactly matching "asked 5, answered 1".
+The same log shows the previous round (06:26:42–06:27:45Z) also reached
+the miner: 4× POST `/token-supply` 404 + 5× POST `/token-holders` 404.
+(The §8 note claiming `fetch_attempts: 0` meant "never called" was
+wrong: that counter does not count grading fetches. The bare-name
+endpoint fix was still correct per the Anjoman docs, and the 1 answer
+getting through in this round is consistent with routing now working —
+but the 404s were never a routing problem.)
+
+The 404s are a **coverage** problem: the miner only answers the 3
+labelled registry assets (USDC base-sepolia, OUSG, USDY — all
+`snapshot: true`), and the grading questions ask about real ERC-20s
+outside that set (the 1 answered question was a registry asset). A
+miner that can only answer 3 tokens cannot pass a 5-question grading
+round drawn from the live token universe. The supply intent's contract
+confirms the shape: request is only `{token}` (symbol or contract
+address, "and its chain" — no separate chain param), response is the
+single scored field `total_supply` in whole tokens.
+
+### Fix applied (no new bond, gas only)
+
+- **Live Blockscout fallback** (`miner/src/live.ts`, new): when a token
+  is not in the labelled registry, the miner resolves it with a live
+  read from the public Blockscout v2 API for its chain
+  (`/api/v2/tokens/{address}`; symbol/name via `/api/v2/search`).
+  Instances in priority order (ethereum first), 8 s per request, ~20 s
+  overall deadline. A record counts only as a real ERC-20 with a
+  numeric raw `total_supply` and integer `decimals`; EOA / non-token
+  contract / null fields / network failure all yield no data.
+- Live answers carry `live: true`, `source` = the Blockscout token
+  page, `observed_at` = request time — the same source the labelled
+  snapshots were observed from once, now read fresh. Registry answers
+  are unchanged (`snapshot: true`). **Fail-closed is preserved, not
+  weakened:** no Blockscout ERC-20 record still returns the same 404
+  `INSUFFICIENT_EVIDENCE` — the miner still never invents a number.
+  This is a fresh-evidence read, not a guess: it is *more* honest than
+  the Dec-1 snapshot, not less.
+- **Request logging** (`miner/src/server.ts`): every intent request now
+  logs one JSON line (route, token, chain, status, ms) to the journal,
+  so the next grading round's questions are observable — the devnode
+  never discloses them, and the previous two diagnoses had to be
+  reconstructed from the Caddy log instead.
+- `answerHolderCount` / `answerTotalSupply` are now `async` with an
+  optional injected fetch (`MINER_LIVE_LOOKUP=0` disables the live
+  path); `/resolve` is unchanged (registry-only).
+- YAML: only the human-readable descriptions changed (top-level and
+  the two endpoint descriptions now state the live fallback);
+  id 91007, slug, base_url, intents, minPriceUsdc, on-chain fields
+  unchanged.
+- Tests: 50/50 pass (was 40/40) — 9 new live tests with a stub fetch
+  (USDT/DAI address + symbol resolution, unknown/non-token/throwing
+  fetch → null/404) and 1 new server test (unknown token → 404 with
+  live lookup off). The unknown-token tests in `miner.test.mjs` now
+  pass a throwing fetch to prove offline fail-closed.
+
+### Deploy + public verification (2026-12-02 ~08:25 WAT)
+
+- Rebuilt locally, shipped to `/opt/noema-miner` on the VPS, service
+  restarted. One incident: the tarball extraction had reset
+  `/opt/noema-miner` to `root:nogroup 2770`, so the `noema` service
+  user could not CHDIR into it (systemd `status=200/CHDIR`,
+  auto-restart loop). Fixed with `chown -R noema:noema
+  /opt/noema-miner`; service active, health ok. Lesson: preserve
+  ownership on redeploy (extract as/then chown to `noema`).
+- Public checks over `https://64-177-224-185.sslip.io` — all pass:
+  health 200; YAML SHA `fd998f7e…` (new); USDC holders 986,496
+  (snapshot); OUSG supply 1,106,567.138893 (snapshot); **USDT supply
+  80,281,676,136.94473 (live)**; **DAI supply 4,334,717,890.005359
+  (live)**; **USDT holders 17,028,237 (live)**; unknown address 404.
+- New served-bytes SHA-256:
+  `fd998f7e6ed85bccacd4dc19b42c5417df5fff869e7a7663ce224cec4c70c9d9`
+  (old: `4858c643…`). New IPFS CID:
+  `QmRoStRR6wkyz8aHYrr2pbDRQvvdyMPRWYQF2Mh1HhYN8w` (pinned
+  recursive on the VPS kubo node; DHT provider record returns our peer
+  `12D3KooWCyCW7sThMmfdgbH8xatRhiN7m1q63LD2zKB1RZKQAMk3`; `ipfs cat`
+  of the CID hashes to `fd998f7e…`).
+- **updateMiner tx
+  `0x519a3dc23ded759e1aaffd95cdd96cf8eca0e23daa688d5f2bd1c845b8bdc0d8`**,
+  block 12255373, status success, gas 256,547 (~0.0000033 ETH).
+  Dry-run first returned 6319 with no revert. `updateMiner(6319,
+  "https://64-177-224-185.sslip.io/telegraph.yaml", 0xfd998f7e…,
+  0xc9360ADa…, 10000, ["TOKEN_HOLDER_COUNT_GENERAL",
+  "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"])`. RegistrationId stays
+  **6319**. (Note: the `cast send` call was interrupted by a service
+  restart mid-flight; the tx hash was recovered afterwards from the
+  Diamond's event logs filtered by registrationId 6319 and confirmed
+  with `cast tx` — from = wallet, nonce 5, input carries the new
+  yamlHash — and `getMiner(6319)` read-back: miner, feeAddress,
+  minPriceUsdc 10000, yamlUrl, yamlHash `fd998f7e…`, both intents —
+  all match. No duplicate send was made.)
+- Wallet test USDC still **900,000** ($0.90) — no new bond was taken;
+  only gas.
+- Devnode re-check immediately after the update still showed the OLD
+  record (yaml_hash `4858c643…`, same rejection text, updated_at
+  2026-12-02T07:01:51Z) — expected: the node reads the chain at
+  Sepolia's safe block and had not indexed block 12255373 yet. The
+  activation watch (every 15 min, until 12:00 WAT) will pick up the
+  re-validation; the next check after the safe block catches up is the
+  one that matters.
+- GitHub push: see §10 (commit below covers this fix).
+
+## 10. Third fix — GitHub push
+
+- Local commit: `Miner: live Blockscout fallback for grading tokens + request logging` (files: `miner/src/live.ts` + `miner/tests/live.test.mjs` new; `miner/src/miner.ts`, `miner/src/server.ts`, `miner/telegraph.yaml`, `miner/README.md`, `miner/REGISTER-CHECKLIST.md`, `miner/REGISTERED-2026-12-02.md`, `miner/tests/miner.test.mjs`, `miner/tests/server.test.mjs` modified; includes the §0.1 note left uncommitted by the first fix agent).
+- Pushed to `etvjay/noema-telegraph-miner-evaluator` via the connector
+  push-files procedure (manifest regenerated, `research/bounties`
+  gitlink excluded as before; no secrets — `.wallet.key`/`.env` absent).

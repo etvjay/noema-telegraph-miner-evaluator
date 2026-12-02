@@ -17,6 +17,12 @@ const USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e";
 const OUSG = "0x1B19C19393e2d034D8Ff31ff34c81252FcBbee92";
 const USDY = "0x96F6eF951840721AdBF46Ac996b59E0235CB985C";
 
+/** A fetch that always fails: proves the live fallback fails closed
+ *  (404) when the network is unavailable, with no invented number. */
+const throwingFetch = async () => {
+  throw new Error("no network in tests");
+};
+
 test("registry: 3 real assets, all verified via free reads on 2026-12-01", () => {
   assert.equal(registry.assets.length, 3);
   assert.deepEqual(
@@ -131,8 +137,8 @@ test("wholeTokens: BigInt-exact conversion of raw supply", () => {
 });
 
 // TOKEN_HOLDER_COUNT_GENERAL: {token, chain} -> {token, chain, holders_count, token_symbol}
-test("intent TOKEN_HOLDER_COUNT_GENERAL: exact answer shape for USDC", () => {
-  const out = answerHolderCount(registry, { token: USDC, chain: "base-sepolia" });
+test("intent TOKEN_HOLDER_COUNT_GENERAL: exact answer shape for USDC", async () => {
+  const out = await answerHolderCount(registry, { token: USDC, chain: "base-sepolia" });
   assert.equal(out.ok, true);
   assert.equal(out.status, 200);
   assert.equal(out.answer.token, USDC);
@@ -142,29 +148,37 @@ test("intent TOKEN_HOLDER_COUNT_GENERAL: exact answer shape for USDC", () => {
   assert.ok(out.answer.source, "answer names its evidence source");
 });
 
-test("intent TOKEN_HOLDER_COUNT_GENERAL: unknown token -> 404, never an invented count", () => {
-  const out = answerHolderCount(registry, { token: "0x0000000000000000000000000000000000000001", chain: "base-sepolia" });
+test("intent TOKEN_HOLDER_COUNT_GENERAL: unknown token -> 404, never an invented count", async () => {
+  const out = await answerHolderCount(
+    registry,
+    { token: "0x0000000000000000000000000000000000000001", chain: "base-sepolia" },
+    { fetchImpl: throwingFetch },
+  );
   assert.equal(out.ok, false);
   assert.equal(out.status, 404);
   assert.equal(out.error.status, "INSUFFICIENT_EVIDENCE");
 });
 
-test("intent TOKEN_HOLDER_COUNT_GENERAL: missing params -> 400", () => {
-  const out = answerHolderCount(registry, { token: USDC });
+test("intent TOKEN_HOLDER_COUNT_GENERAL: missing params -> 400", async () => {
+  const out = await answerHolderCount(registry, { token: USDC });
   assert.equal(out.status, 400);
 });
 
 // TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL: {token} -> {total_supply} whole tokens
-test("intent TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL: exact answer shape for OUSG", () => {
-  const out = answerTotalSupply(registry, { token: "OUSG", chain: "ethereum" });
+test("intent TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL: exact answer shape for OUSG", async () => {
+  const out = await answerTotalSupply(registry, { token: "OUSG", chain: "ethereum" });
   assert.equal(out.ok, true);
   assert.ok(Math.abs(out.answer.total_supply - 1106567.138893) < 0.001);
-  const usdy = answerTotalSupply(registry, { token: USDY, chain: "ethereum" });
+  const usdy = await answerTotalSupply(registry, { token: USDY, chain: "ethereum" });
   assert.ok(Math.abs(usdy.answer.total_supply - 1100041474.721549) < 0.001);
 });
 
-test("intent TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL: unknown token -> 404", () => {
-  const out = answerTotalSupply(registry, { token: "NOPE" });
+test("intent TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL: unknown token -> 404", async () => {
+  const out = await answerTotalSupply(
+    registry,
+    { token: "NOPE" },
+    { fetchImpl: throwingFetch },
+  );
   assert.equal(out.status, 404);
 });
 

@@ -195,9 +195,15 @@ counts as volume). **No transaction has been sent.**
   Public host is live (https://64-177-224-185.sslip.io, Vultr VPS,
   deployed 2026-12-02); `base_url` in `telegraph.yaml` is the live URL
   (SHA-256 `b0a5dbcc…cd999d`; placeholder hashed to `04290c45…`).
-- No live on-chain reads at request time: all numbers are labelled
-  snapshots from 2026-12-01. Re-observe before relying on them; the miner
-  never refreshes them itself.
+- Live reads at request time (added 2026-12-02 after the third activation
+  rejection): the three registry assets are still labelled snapshots from
+  2026-12-01, but tokens outside the registry are now resolved with a live
+  Blockscout read for their chain (`src/live.ts`) — the answer carries
+  `live: true`, the Blockscout token URL as `source`, and `observed_at`
+  = request time. Tokens with no Blockscout ERC-20 record still return
+  404 INSUFFICIENT_EVIDENCE; nothing is cached or invented. Every intent
+  request is logged as one JSON line (route, token, chain, status, ms)
+  so future grading rounds are observable.
 - No reserve attestation, sanctions list, or audit data is bundled — those
   three intents fail closed until a verified, versioned source snapshot is
   added to `fixtures/assets.json`.

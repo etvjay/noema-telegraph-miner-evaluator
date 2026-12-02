@@ -5,6 +5,10 @@ import { createServer } from "../dist/server.js";
 import { loadRegistry } from "../dist/miner.js";
 import { createHash } from "node:crypto";
 
+// Server tests stay offline/deterministic: the live Blockscout fallback
+// is covered by tests/live.test.mjs with a stub fetch.
+process.env.MINER_LIVE_LOOKUP = "0";
+
 const registry = loadRegistry();
 let base;
 let server;
@@ -99,4 +103,16 @@ test("per-intent endpoints over HTTP incl. GET query form", async () => {
 test("unknown route -> 404 JSON", async () => {
   const res = await fetch(`${base}/nope`);
   assert.equal(res.status, 404);
+});
+
+test("unknown intent token -> 404 INSUFFICIENT_EVIDENCE (live lookup off in tests)", async () => {
+  const supply = await post("/token-supply", { token: "NOPE" });
+  assert.equal(supply.status, 404);
+  assert.equal(supply.json.status, "INSUFFICIENT_EVIDENCE");
+  const holders = await post("/token-holders", {
+    token: "0x0000000000000000000000000000000000000001",
+    chain: "base-sepolia",
+  });
+  assert.equal(holders.status, 404);
+  assert.equal(holders.json.status, "INSUFFICIENT_EVIDENCE");
 });

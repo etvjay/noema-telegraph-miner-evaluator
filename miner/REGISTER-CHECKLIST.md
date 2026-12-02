@@ -277,6 +277,37 @@ yamlHash `1253f3fc…`. No new bond (wallet still $0.90 test USDC).
 Devnode had not re-indexed yet at last check (~6 min after the tx;
 it reads the safe block) — the activation watch keeps polling.
 
+**Update 2026-12-02 ~07:50 WAT (endpoint-path fix):** `intent_mapping`
+used bare endpoint names (`token-holders`); the devnode resolves them
+against the declared endpoint `path` (`/token-holders`). Only the two
+endpoint values changed. New SHA-256:
+`4858c643eb6f982aec765bc670dcfd76ab2bc54abd9aa029bc9874b36baaaba4`
+(`0x4858c643…`), new IPFS CID
+`QmbRstpn1p5kDpwCRAj1qtdhKWj4wSp5KDiJJaqMxvv4KE`. `updateMiner`
+tx `0xb9960d4bb815757ea0ee0fc5b472639500f8b1e66c1fa2713c36cb582d0431b7`,
+block 12255196; registrationId stays 6319; no new bond.
+
+**Update 2026-12-02 ~08:30 WAT (live Blockscout fallback):** the
+devnode re-graded supply 1 of 5 answered — the miner 404'd every token
+outside its 3-asset labelled registry (Caddy log: 4× 404 + 1× 200 at
+07:01:43–45Z). Fix: tokens outside the registry are now resolved with a
+live Blockscout read for their chain (`miner/src/live.ts`); no record
+still returns 404 INSUFFICIENT_EVIDENCE. YAML descriptions updated to
+say so. New served-bytes SHA-256:
+`fd998f7e6ed85bccacd4dc19b42c5417df5fff869e7a7663ce224cec4c70c9d9`
+(`0xfd998f7e…`), served == local, health ok. Public checks pass:
+USDC holders 986,496 (snapshot), OUSG supply 1,106,567.138893
+(snapshot), USDT supply 80,281,676,136.94 (live), DAI supply
+4,334,717,890.01 (live), USDT holders 17,028,237 (live), unknown
+address 404. New IPFS CID:
+`QmRoStRR6wkyz8aHYrr2pbDRQvvdyMPRWYQF2Mh1HhYN8w`. `updateMiner`
+tx `0x519a3dc23ded759e1aaffd95cdd96cf8eca0e23daa688d5f2bd1c845b8bdc0d8`,
+block 12255373, status success, gas 256,547; registrationId stays 6319;
+`getMiner(6319)` confirms yamlHash `fd998f7e…`. No new bond (wallet
+still $0.90 test USDC; gas only). Devnode had not re-indexed yet at
+last check — the activation watch keeps polling. Full record:
+`miner/REGISTERED-2026-12-02.md` §9.
+
 **1.5 Smoke-test the public URL** (free reads).
 
 ```bash

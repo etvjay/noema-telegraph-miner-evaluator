@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hashEvidenceContent } from "./noema.js";
+import { resolveLive, type FetchImpl } from "./live.js";
 import {
   CLAIM_STATES,
   type Claim,
@@ -806,12 +807,35 @@ export type IntentAnswer =
   | { ok: true; status: number; answer: Record<string, unknown> }
   | { ok: false; status: number; error: Record<string, unknown> };
 
+/** Options for the per-intent answers. `liveLookup` defaults to on
+ *  unless MINER_LIVE_LOOKUP=0; tests pass a stub `fetchImpl` (or one
+ *  that throws) to keep the live path offline and deterministic. */
+export interface AnswerOptions {
+  fetchImpl?: FetchImpl;
+  liveLookup?: boolean;
+}
+
+function liveLookupEnabled(opts?: AnswerOptions): boolean {
+  if (opts?.liveLookup !== undefined) return opts.liveLookup;
+  return process.env.MINER_LIVE_LOOKUP !== "0";
+}
+
+function liveFetch(opts?: AnswerOptions): FetchImpl {
+  return opts?.fetchImpl ?? fetch;
+}
+
 /** TOKEN_HOLDER_COUNT_GENERAL (active, 25 miners):
- *  req {token, chain} -> {token, chain, holders_count, token_symbol} */
-export function answerHolderCount(
+ *  req {token, chain} -> {token, chain, holders_count, token_symbol}
+ *
+ *  Registry hit: labelled snapshot answer (unchanged). Registry miss:
+ *  live Blockscout read for the token on its chain (see live.ts); if
+ *  Blockscout has no ERC-20 record, the same 404 INSUFFICIENT_EVIDENCE
+ *  as before — fail-closed is preserved, no number is ever invented. */
+export async function answerHolderCount(
   registry: Registry,
   input: { token?: string; chain?: string },
-): IntentAnswer {
+  opts?: AnswerOptions,
+): Promise<IntentAnswer> {
   if (!input.token || !input.chain) {
     return {
       ok: false,
@@ -823,33 +847,55 @@ export function answerHolderCount(
     };
   }
   const asset = findAssetBySymbolOrContract(registry, input.token, input.chain);
-  if (!asset) {
+  if (asset) {
     return {
-      ok: false,
-      status: 404,
-      error: {
-        error: "unknown token for this chain in the local registry",
-        intent: "TOKEN_HOLDER_COUNT_GENERAL",
+      ok: true,
+      status: 200,
+      answer: {
         token: input.token,
         chain: input.chain,
-        status: "INSUFFICIENT_EVIDENCE",
-        note: "The miner holds no holder data for this token; it will not invent a count.",
+        holders_count: asset.holders_snapshot.holders_count,
+        token_symbol: asset.symbol,
+        // Extra provenance fields (ignored by the intent scorer's scored field,
+        // but required by Noema M16: every answer names its evidence).
+        source: asset.holders_snapshot.source,
+        observed_at: asset.holders_snapshot.observed_at,
+        snapshot: true,
       },
     };
   }
+  if (liveLookupEnabled(opts)) {
+    const live = await resolveLive(
+      liveFetch(opts),
+      input.token,
+      input.chain,
+    );
+    if (live && live.holdersCount !== null) {
+      return {
+        ok: true,
+        status: 200,
+        answer: {
+          token: input.token,
+          chain: input.chain,
+          holders_count: live.holdersCount,
+          token_symbol: live.symbol,
+          source: live.source,
+          observed_at: Date.now(),
+          live: true,
+        },
+      };
+    }
+  }
   return {
-    ok: true,
-    status: 200,
-    answer: {
+    ok: false,
+    status: 404,
+    error: {
+      error: "unknown token for this chain in the local registry",
+      intent: "TOKEN_HOLDER_COUNT_GENERAL",
       token: input.token,
       chain: input.chain,
-      holders_count: asset.holders_snapshot.holders_count,
-      token_symbol: asset.symbol,
-      // Extra provenance fields (ignored by the intent scorer's scored field,
-      // but required by Noema M16: every answer names its evidence).
-      source: asset.holders_snapshot.source,
-      observed_at: asset.holders_snapshot.observed_at,
-      snapshot: true,
+      status: "INSUFFICIENT_EVIDENCE",
+      note: "The miner holds no holder data for this token; it will not invent a count.",
     },
   };
 }
@@ -858,11 +904,16 @@ export function answerHolderCount(
  *  req {token} -> {total_supply} in whole tokens (decimals applied).
  *  Live schema note: onchain.ready is FALSE for this intent
  *  ("number field total_supply has no decimals") — the intent is active
- *  for judgment scoring but not on-chain-job ready. */
-export function answerTotalSupply(
+ *  for judgment scoring but not on-chain-job ready.
+ *
+ *  Registry hit: labelled snapshot answer (unchanged). Registry miss:
+ *  live Blockscout read (see live.ts); no record -> the same 404
+ *  INSUFFICIENT_EVIDENCE as before. */
+export async function answerTotalSupply(
   registry: Registry,
   input: { token?: string; chain?: string },
-): IntentAnswer {
+  opts?: AnswerOptions,
+): Promise<IntentAnswer> {
   if (!input.token) {
     return {
       ok: false,
@@ -874,33 +925,55 @@ export function answerTotalSupply(
     };
   }
   const asset = findAssetBySymbolOrContract(registry, input.token, input.chain);
-  if (!asset) {
+  if (asset) {
     return {
-      ok: false,
-      status: 404,
-      error: {
-        error: "unknown token in the local registry",
-        intent: "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+      ok: true,
+      status: 200,
+      answer: {
+        total_supply: wholeTokens(
+          asset.total_supply_snapshot.total_supply_raw,
+          asset.decimals,
+        ),
         token: input.token,
-        status: "INSUFFICIENT_EVIDENCE",
-        note: "The miner holds no supply data for this token; it will not invent a supply.",
+        chain: asset.chain,
+        token_symbol: asset.symbol,
+        source: asset.total_supply_snapshot.source,
+        observed_at: asset.total_supply_snapshot.observed_at,
+        snapshot: true,
       },
     };
   }
+  if (liveLookupEnabled(opts)) {
+    const live = await resolveLive(
+      liveFetch(opts),
+      input.token,
+      input.chain,
+    );
+    if (live) {
+      return {
+        ok: true,
+        status: 200,
+        answer: {
+          total_supply: wholeTokens(live.totalSupplyRaw, live.decimals),
+          token: input.token,
+          chain: live.chain,
+          token_symbol: live.symbol,
+          source: live.source,
+          observed_at: Date.now(),
+          live: true,
+        },
+      };
+    }
+  }
   return {
-    ok: true,
-    status: 200,
-    answer: {
-      total_supply: wholeTokens(
-        asset.total_supply_snapshot.total_supply_raw,
-        asset.decimals,
-      ),
+    ok: false,
+    status: 404,
+    error: {
+      error: "unknown token in the local registry",
+      intent: "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
       token: input.token,
-      chain: asset.chain,
-      token_symbol: asset.symbol,
-      source: asset.total_supply_snapshot.source,
-      observed_at: asset.total_supply_snapshot.observed_at,
-      snapshot: true,
+      status: "INSUFFICIENT_EVIDENCE",
+      note: "The miner holds no supply data for this token; it will not invent a supply.",
     },
   };
 }
