@@ -437,5 +437,19 @@ round (state "cancelled", reason "registration is rejected").
 
 ### GitHub push
 
-- (To be recorded after the push: commit message, remote head,
-  manifest size, verification.)
+- Local commit `2a6dc9e` ("Miner: CoinGecko symbol resolution +
+  Etherscan holder counts, updateMiner 6319 (4th rejection)"; files:
+  `miner/src/live.ts`, `miner/src/miner.ts`, `miner/telegraph.yaml`,
+  `miner/tests/live.test.mjs`, `miner/REGISTER-CHECKLIST.md`,
+  `miner/REGISTERED-2026-12-02.md` modified).
+- Pushed to `etvjay/noema-telegraph-miner-evaluator` via the connector
+  push-files procedure (manifest regenerated, `research/bounties`
+  gitlink excluded as before; `NOEMA-INFORMATION-OBJECT-PLAN.md`
+  excluded — another thread's working plan, not this fix; no secrets —
+  `.wallet.key`/`.env` absent). Code-push head
+  **`e411171b68bbb294bff492a17361271940066feb`**, verified via
+  `list_commits` + `get_file_contents` of `miner/telegraph.yaml` at
+  head (CoinGecko + Etherscan-family descriptions present). Manifest
+  92 files / 1,415,846 bytes; sync record updated (8 entries).
+- A doc-amend push followed to record this push line itself; the
+  current head is the amend push (see `list_commits`).
