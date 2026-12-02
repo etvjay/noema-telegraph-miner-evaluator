@@ -489,4 +489,5 @@ Miner was **active** before this update (both intents approved and routable, dec
 
 ### GitHub push
 
-- (To be filled after the push: local commit + remote head.)
+- Local commit `bb011cb` ("Miner: NVDAON/NVDAX registry entries + ambiguous_symbol disambiguation, updateMiner 6319 (Task 5, post-activation)"; files: `miner/src/live.ts`, `miner/src/miner.ts`, `miner/telegraph.yaml`, `miner/tests/live.test.mjs`, `miner/tests/miner.test.mjs`, `miner/REGISTERED-2026-12-02.md`, `miner/REGISTER-CHECKLIST.md`, `BLOCKERS.md`).
+- Pushed to `etvjay/noema-telegraph-miner-evaluator` via the connector push-files procedure (manifest regenerated, 99 files / 1,535,917 bytes; `research/bounties` gitlink excluded as before; no secrets — `.wallet.key`/`.env` absent). Remote head **`8746f755ae20d232b1b06d6d0a9c2e33234fece7`**, verified via `list_commits` + `get_file_contents` of `miner/telegraph.yaml` at head (SHA `78f95beb…`, NVDAON + ambiguity language present).
