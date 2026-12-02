@@ -174,9 +174,18 @@ on_chain:
   min_price_usdc: 0.01
   fields:
     strings:
-      - { index: 0, name: token_symbol, source_path: token_symbol }
-      - { index: 1, name: source, source_path: source }
+      - index: 0
+        name: token_symbol
+        source_path: token_symbol
+        description: "The token's symbol, e.g. USDC."
+      - index: 1
+        name: source
+        source_path: source
+        description: "Source URL of the labelled snapshot behind the answer."
     integers:
-      - { index: 0, name: holders_count, source_path: holders_count }
+      - index: 0
+        name: holders_count
+        source_path: holders_count
+        description: "Number of distinct addresses holding the token."
   # NOTE: on_chain.request is legacy and not used for jobs (per Anjoman docs);
   # it is intentionally omitted.

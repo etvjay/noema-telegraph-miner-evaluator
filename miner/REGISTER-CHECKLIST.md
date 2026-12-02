@@ -263,6 +263,20 @@ Served-bytes SHA-256: `b0a5dbccde1697939a642fd119cd80b1462f153c68b5010a0ac9fe8ca
 The served file matches the local file byte-for-byte (verified with
 `diff`, see DEPLOY-2026-12-02.md).
 
+**Update 2026-12-02 ~07:15 WAT (devnode rejection fix):** the devnode
+rejected registration 6319 because the three `on_chain.fields` entries
+had no `description`. Descriptions were added to `token_symbol`,
+`source`, and `holders_count` and nothing else. New served-bytes
+SHA-256: `1253f3fc9723f2264ffee7c885d61662b67681637025ac39f1e39e739b9a14b4`
+(`0x1253f3fc…`), served == local, health ok. New IPFS CID:
+`QmRRSMjhjZoYjixEtYhnATQaCdWdR6Bcqas8zy8jztnjGZ`. Re-submitted with
+`updateMiner(6319, …)` — tx
+`0x900ebbaf34cae375e894de9d8683ede5348e6d286ac8cff615a3ca1f99cbcd20`,
+block 12255056; registrationId stays 6319; `getMiner(6319)` confirms
+yamlHash `1253f3fc…`. No new bond (wallet still $0.90 test USDC).
+Devnode had not re-indexed yet at last check (~6 min after the tx;
+it reads the safe block) — the activation watch keeps polling.
+
 **1.5 Smoke-test the public URL** (free reads).
 
 ```bash
@@ -333,6 +347,15 @@ systemd service `ipfs`, UFW 4001/tcp+udp open):
   If the dashboard wants a gateway URL, re-check from an unblocked
   network or use the dashboard's own pinning at registration.
   No API key or account was created for this pin.
+
+**Update 2026-12-02 ~07:15 WAT (devnode rejection fix):** the YAML
+gained `description` on its three on-chain fields; new SHA-256
+`1253f3fc9723f2264ffee7c885d61662b67681637025ac39f1e39e739b9a14b4`, new
+CID `QmRRSMjhjZoYjixEtYhnATQaCdWdR6Bcqas8zy8jztnjGZ` (pinned
+recursive on the same kubo node; DHT provider record returns our
+peer; content hashes to `1253f3fc…`). The old CID
+`QmQKgdPPqZeQKuZq2onom8m7EipqX8iYW3d5sTgiYz3yvN` (hash `b0a5dbcc…`)
+remains pinned as history.
 
 **3.1 Preferred: dashboard.** https://anjoman.ai/dashboard/earn —
 connect the registering wallet, paste the final YAML. It validates,
