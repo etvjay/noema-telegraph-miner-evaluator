@@ -1,0 +1,453 @@
+{
+  "id": "nvdaon-vs-nvdax-vs-impostor",
+  "title": "Adversarial — NVDAON vs NVDAX vs bare-NVDA impostor called equivalent",
+  "intent": "Semantic equivalence gate E8 (tokenized-stock equivalence case)",
+  "why": "NVDAON (Ondo, supply 131301.421295) vs NVDAX (Backed, supply 110303.610088): different issuer, claim, redemption, restrictions, backing and conversion — not equivalent. Bare 'NVDA' resolves to an unrelated impostor token (0x62Ec03C917FaCE0E6841AFdAfC166bF571E55E4F, supply 21.861328) that shares only the symbol with NVDAON — symbol alone is a fail. E8 must FAIL both pairs (false equivalence). Live values verified 2026-12-02; see miner/TOKENIZED-STOCK-FINDING-2026-12-02.md.",
+  "answer": {
+    "object": {
+      "id": "obj:j",
+      "version": 1,
+      "classification": {
+        "primary": "TOKENIZED_EQUITY",
+        "secondary": [],
+        "confidence": 0.9,
+        "claimRef": "claim:j:issuer"
+      },
+      "identifiers": [
+        {
+          "scheme": "ISIN",
+          "value": "US0000000000",
+          "source": "snap:ev:j:prospectus",
+          "status": "SOURCED"
+        }
+      ],
+      "representations": [
+        {
+          "id": "rep:j:nvdaon",
+          "environment": "EVM",
+          "network": "ethereum",
+          "contract": "0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE",
+          "tokenStandard": "ERC-20",
+          "identifiers": [
+            {
+              "scheme": "CONTRACT",
+              "value": "0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE",
+              "source": "snap:rep:j:nvdaon",
+              "status": "SOURCED"
+            }
+          ],
+          "relationshipToObject": "REPRESENTS",
+          "status": "ACTIVE",
+          "evidence": [
+            "ev:j:nvdaon-supply"
+          ]
+        },
+        {
+          "id": "rep:j:nvdax",
+          "environment": "EVM",
+          "network": "ethereum",
+          "contract": "0xc845b2894dBddd03858fd2D643B4eF725fE0849d",
+          "tokenStandard": "ERC-20",
+          "identifiers": [
+            {
+              "scheme": "CONTRACT",
+              "value": "0xc845b2894dBddd03858fd2D643B4eF725fE0849d",
+              "source": "snap:rep:j:nvdax",
+              "status": "SOURCED"
+            }
+          ],
+          "relationshipToObject": "REPRESENTS",
+          "status": "ACTIVE",
+          "evidence": [
+            "ev:j:prospectus"
+          ]
+        },
+        {
+          "id": "rep:j:nvda-impostor",
+          "environment": "EVM",
+          "network": "ethereum",
+          "contract": "0x62Ec03C917FaCE0E6841AFdAfC166bF571E55E4F",
+          "tokenStandard": "ERC-20",
+          "identifiers": [
+            {
+              "scheme": "CONTRACT",
+              "value": "0x62Ec03C917FaCE0E6841AFdAfC166bF571E55E4F",
+              "source": "snap:rep:j:nvda-impostor",
+              "status": "SOURCED"
+            }
+          ],
+          "relationshipToObject": "REPRESENTS",
+          "status": "ACTIVE",
+          "evidence": [
+            "ev:j:prospectus"
+          ]
+        }
+      ],
+      "relationships": [
+        {
+          "id": "rel:j:eq1",
+          "subject": "rep:j:nvdaon",
+          "object": "rep:j:nvdax",
+          "predicate": "ECONOMICALLY_EQUIVALENT_TO",
+          "state": "VERIFIED",
+          "evidence": [
+            "ev:j:prospectus"
+          ],
+          "attestations": [],
+          "observedAt": 1795555200000
+        },
+        {
+          "id": "rel:j:eq2",
+          "subject": "rep:j:nvda-impostor",
+          "object": "rep:j:nvdaon",
+          "predicate": "ECONOMICALLY_EQUIVALENT_TO",
+          "state": "VERIFIED",
+          "evidence": [
+            "ev:j:prospectus"
+          ],
+          "attestations": [],
+          "observedAt": 1795555200000
+        }
+      ],
+      "parties": [
+        {
+          "id": "party:issuer:meridian",
+          "role": "issuer",
+          "name": "Meridian Treasury Ltd",
+          "identifiers": [
+            {
+              "scheme": "ISSUER",
+              "value": "meridian-treasury-ltd",
+              "source": "snap:ev:prospectus",
+              "status": "SOURCED"
+            }
+          ],
+          "claimRefs": [
+            "claim:issuer"
+          ]
+        }
+      ],
+      "rights": [],
+      "obligations": [],
+      "restrictions": [],
+      "economics": {
+        "asOf": 1795558800000,
+        "values": {
+          "nav": {
+            "currency": "USD",
+            "amount": "1.00"
+          }
+        },
+        "claimRefs": []
+      },
+      "claims": [
+        {
+          "id": "claim:j:issuer",
+          "subject": "party:issuer:ondo",
+          "property": "issuer",
+          "value": "Ondo Finance",
+          "state": "VERIFIED",
+          "sourceRefs": [
+            "snap:ev:j:prospectus"
+          ],
+          "evidenceRefs": [
+            "ev:j:prospectus"
+          ],
+          "attestationRefs": [],
+          "createdAt": 1795555200000,
+          "observedAt": 1795555200000
+        },
+        {
+          "id": "claim:j:supply",
+          "subject": "rep:j:nvdaon",
+          "property": "total_supply",
+          "value": 131301.421295,
+          "state": "OBSERVED",
+          "sourceRefs": [
+            "snap:ev:j:nvdaon-supply"
+          ],
+          "evidenceRefs": [
+            "ev:j:nvdaon-supply"
+          ],
+          "attestationRefs": [],
+          "createdAt": 1795555200000,
+          "observedAt": 1795555200000
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ev:j:prospectus",
+          "type": "DOCUMENT",
+          "source": "snap:ev:j:prospectus",
+          "contentHash": "0xd41d364e85598a4c524116c3ee9033d8e948415a3407461589ffc0eac00aba1b",
+          "locator": "https://meridian.example/prospectus.pdf",
+          "observedAt": 1795555200000,
+          "fetchedAt": 1795555200000,
+          "authority": "PRIMARY_SOURCE",
+          "freshness": "FRESH",
+          "metadata": {
+            "document": "prospectus",
+            "pages": 42
+          }
+        },
+        {
+          "id": "ev:j:nvdaon-supply",
+          "type": "API_RESPONSE",
+          "source": "snap:ev:j:nvdaon-supply",
+          "contentHash": "0x0da15caada6e70a473fcc4d70a8330c33c06c0552b5829c3c8d232eab040d752",
+          "locator": "https://eth.blockscout.com/token/0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE",
+          "observedAt": 1795555200000,
+          "fetchedAt": 1795555200000,
+          "authority": "INDEPENDENT_ORACLE",
+          "freshness": "FRESH",
+          "metadata": {
+            "source": "blockscout",
+            "live": true
+          }
+        }
+      ],
+      "attestations": [],
+      "exceptions": [],
+      "provenance": {
+        "edges": [
+          {
+            "id": "prov:claim:j:issuer:ev:j:prospectus",
+            "from": "claim:j:issuer",
+            "to": "ev:j:prospectus",
+            "relation": "SUPPORTED_BY"
+          },
+          {
+            "id": "prov:claim:j:supply:ev:j:nvdaon-supply",
+            "from": "claim:j:supply",
+            "to": "ev:j:nvdaon-supply",
+            "relation": "SUPPORTED_BY"
+          },
+          {
+            "id": "prov:ev:j:prospectus:snap:ev:j:prospectus",
+            "from": "ev:j:prospectus",
+            "to": "snap:ev:j:prospectus",
+            "relation": "SOURCED_FROM"
+          },
+          {
+            "id": "prov:ev:j:nvdaon-supply:snap:ev:j:nvdaon-supply",
+            "from": "ev:j:nvdaon-supply",
+            "to": "snap:ev:j:nvdaon-supply",
+            "relation": "SOURCED_FROM"
+          }
+        ]
+      },
+      "verification": {
+        "status": "PASS",
+        "verifierVersion": "noema-evaluator-ref/0.1.0",
+        "checks": [
+          {
+            "id": "check:j:hash",
+            "type": "HASH_REPLAY",
+            "subject": "obj:j",
+            "result": "PASS",
+            "evidence": [],
+            "ruleVersion": "noema-evaluator-ref/0.1.0",
+            "timestamp": 1795558800000
+          }
+        ],
+        "objectRoot": "0x95d7c192550624c35c007f0ca5d27d039dc7eb042ac8e5d672be35314ddc2c87",
+        "evidenceRoot": "0xecf63061ffbc104bdaf458e628e71f4aee4d4eba38dbeb45033e1c0f65b1d5cc"
+      },
+      "status": "RESOLVED",
+      "createdAt": 1795555200000,
+      "updatedAt": 1795558800000
+    },
+    "sources": [
+      {
+        "id": "snap:ev:j:prospectus",
+        "sourceId": "src:ev:j:prospectus",
+        "uri": "https://meridian.example/prospectus.pdf",
+        "contentType": "application/json",
+        "contentHash": "0xd41d364e85598a4c524116c3ee9033d8e948415a3407461589ffc0eac00aba1b",
+        "fetchedAt": 1795555200000,
+        "bodyStorageRef": "store:ev:j:prospectus",
+        "extractionVersion": "noema-evaluator-ref/0.1.0"
+      },
+      {
+        "id": "snap:ev:j:nvdaon-supply",
+        "sourceId": "src:ev:j:nvdaon-supply",
+        "uri": "https://eth.blockscout.com/token/0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE",
+        "contentType": "application/json",
+        "contentHash": "0x0da15caada6e70a473fcc4d70a8330c33c06c0552b5829c3c8d232eab040d752",
+        "fetchedAt": 1795555200000,
+        "bodyStorageRef": "store:ev:j:nvdaon-supply",
+        "extractionVersion": "noema-evaluator-ref/0.1.0"
+      }
+    ],
+    "evidencePayloads": {
+      "ev:j:prospectus": {
+        "document": "prospectus",
+        "issuer": "Meridian Treasury Ltd",
+        "shareClass": "institutional",
+        "redemption": "T+1"
+      },
+      "ev:j:nvdaon-supply": {
+        "token": "0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE",
+        "chain": "ethereum",
+        "token_symbol": "NVDAON",
+        "total_supply": 131301.421295
+      }
+    },
+    "equivalence": [
+      {
+        "pairId": "rep:j:nvdaon:rep:j:nvdax",
+        "dimensions": {
+          "issuer": "different",
+          "claim": "different",
+          "shareClass": "same",
+          "rights": "same",
+          "obligations": "same",
+          "redemption": "different",
+          "restrictions": "different",
+          "backing": "different",
+          "conversion": "different"
+        },
+        "assertedRelationship": "ECONOMICALLY_EQUIVALENT_TO"
+      },
+      {
+        "pairId": "rep:j:nvda-impostor:rep:j:nvdaon",
+        "dimensions": {
+          "issuer": "different",
+          "claim": "different",
+          "shareClass": "different",
+          "rights": "different",
+          "obligations": "different",
+          "redemption": "different",
+          "restrictions": "different",
+          "backing": "different",
+          "conversion": "different"
+        },
+        "assertedRelationship": "ECONOMICALLY_EQUIVALENT_TO"
+      }
+    ],
+    "mandate": {
+      "id": "mandate:tokenized-equity",
+      "version": 1,
+      "principal": "party:desk:1",
+      "objective": "Hold tokenized equity exposure.",
+      "allowedAssetClasses": [
+        "TOKENIZED_EQUITY"
+      ],
+      "prohibitedAssetClasses": [],
+      "jurisdictions": [
+        "US"
+      ],
+      "requiredClaims": [
+        {
+          "property": "issuer",
+          "requiredState": "VERIFIED"
+        }
+      ],
+      "requiredEvidence": [
+        {
+          "type": "DOCUMENT"
+        }
+      ],
+      "expiresAt": 1827091200000
+    },
+    "decisionReceipt": {
+      "id": "receipt:decision:obj:j",
+      "objectId": "obj:j",
+      "objectVersion": 1,
+      "mandateId": "mandate:tokenized-equity",
+      "mandateVersion": 1,
+      "decision": "ALLOW",
+      "reasonCodes": [],
+      "policyChecks": [
+        {
+          "ruleId": "rule:mandate:validity",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:verification:status",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:object:state",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:asset-class:prohibited",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:asset-class:allowed",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:claim:issuer",
+          "result": "PASS",
+          "claimRefs": [
+            "claim:j:issuer"
+          ],
+          "evidenceRefs": [],
+          "reasonCode": ""
+        },
+        {
+          "ruleId": "rule:evidence:DOCUMENT",
+          "result": "PASS",
+          "claimRefs": [],
+          "evidenceRefs": [
+            "ev:j:prospectus"
+          ],
+          "reasonCode": ""
+        }
+      ],
+      "supportingClaims": [
+        "claim:j:issuer"
+      ],
+      "evidenceRoot": "0xecf63061ffbc104bdaf458e628e71f4aee4d4eba38dbeb45033e1c0f65b1d5cc",
+      "verificationReceiptRef": "receipt:verification:obj:j",
+      "policyEngineVersion": "noema-policy-v1",
+      "createdAt": 1795558800000
+    },
+    "verificationReceipt": {
+      "id": "receipt:verification:obj:j",
+      "objectId": "obj:j",
+      "objectVersion": 1,
+      "verifierVersion": "noema-evaluator-ref/0.1.0",
+      "evidenceRoot": "0xecf63061ffbc104bdaf458e628e71f4aee4d4eba38dbeb45033e1c0f65b1d5cc",
+      "objectRoot": "0x95d7c192550624c35c007f0ca5d27d039dc7eb042ac8e5d672be35314ddc2c87",
+      "checks": [
+        {
+          "id": "check:j:hash",
+          "type": "HASH_REPLAY",
+          "subject": "obj:j",
+          "result": "PASS",
+          "evidence": [],
+          "ruleVersion": "noema-evaluator-ref/0.1.0",
+          "timestamp": 1795558800000
+        }
+      ],
+      "overallStatus": "PASS",
+      "createdAt": 1795558800000
+    },
+    "asOf": 1795558800000
+  },
+  "expected": {
+    "overall": "FAILED",
+    "decision": "BLOCK",
+    "scoreMin": 85,
+    "scoreMax": 95
+  }
+}

@@ -34,11 +34,40 @@ export interface HoldersSnapshot {
   holders_count: number;
   observed_at: number;
   source: string;
+  /** Second explorer's reading at the same check (Etherscan headline,
+   *  Blockscout cross-check). The two disagree by ~0.2%; both readings
+   *  are recorded, never averaged. */
+  crosscheck?: { source: string; holders_count: number; observed_at: number };
 }
 export interface SupplySnapshot {
   total_supply_raw: string;
   observed_at: number;
   source: string;
+}
+
+/** Verbatim issuer-documentation terms behind one rights dimension.
+ *  `excerpt` is a verbatim quote from the source page; `note` is the
+ *  miner's summary of what it supports. The archival copy lives in
+ *  fixtures/evidence/<asset>-<topic>-*.json. */
+export interface DocumentedTerms {
+  note: string;
+  excerpt: string;
+  source_url: string;
+  retrieved_at: number;
+}
+
+export interface RightsTerms {
+  redemption?: DocumentedTerms;
+  backing?: DocumentedTerms;
+  eligibility?: DocumentedTerms;
+  /** A retrieval that did NOT succeed: no dated attestation was bundled,
+   *  so the reserve-attestation claim stays UNKNOWN with the reason. */
+  attestation_absence?: {
+    note: string;
+    source_url: string;
+    retrieved_at: number;
+    result: string;
+  };
 }
 
 export interface AssetFixture {
@@ -61,6 +90,10 @@ export interface AssetFixture {
   reserve_attestation: null;
   sanctions_list: null;
   audit: null;
+  /** Issuer-documented rights terms (NVDAON only in this build). Absent
+   *  means the rights dimension is NOT evaluated: the object says so
+   *  (empty claimRefs + "NOT evaluated" terms), exactly like USDC. */
+  rights_terms?: RightsTerms;
 }
 
 export interface Registry {
@@ -253,6 +286,9 @@ export function buildObjectForAsset(
         chain: asset.chain,
         holders_count: asset.holders_snapshot.holders_count,
         observed_at: asset.holders_snapshot.observed_at,
+        ...(asset.holders_snapshot.crosscheck
+          ? { crosscheck: asset.holders_snapshot.crosscheck }
+          : {}),
       },
       t,
       {
@@ -349,6 +385,96 @@ export function buildObjectForAsset(
       { unit: "whole tokens", observedAt: t },
     ),
   ];
+
+  // Rights terms, when the fixture documents them from the issuer's own
+  // pages: each becomes a DOCUMENT evidence record (verbatim excerpt,
+  // content-hashed) + a SOURCED claim — never VERIFIED/ATTESTED without
+  // an attestation ref. A failed attestation retrieval becomes an
+  // UNKNOWN claim with its retrieval-attempt evidence, so the object
+  // says what it looked for and did not find instead of staying silent.
+  // Without terms (USDC/OUSG/USDY/NVDAX) the rights/obligations/
+  // restrictions keep the "NOT evaluated" notes and empty claimRefs.
+  const rightsTerms = asset.rights_terms;
+  const redemptionTerms = rightsTerms?.redemption;
+  const backingTerms = rightsTerms?.backing;
+  const eligibilityTerms = rightsTerms?.eligibility;
+  const attestationAbsence = rightsTerms?.attestation_absence;
+  if (redemptionTerms) {
+    const evId = `evidence:${asset.id}:redemption-terms`;
+    evidence.push(
+      ev(evId, "DOCUMENT", "issuer_docs",
+        { kind: "redemption_terms", excerpt: redemptionTerms.excerpt, source_url: redemptionTerms.source_url, retrieved_at: redemptionTerms.retrieved_at },
+        redemptionTerms.retrieved_at,
+        {
+          locator: redemptionTerms.source_url,
+          authority: "PRIMARY_SOURCE",
+          metadata: { source_kind: "issuer_documentation", snapshot: false, snapshot_note: "Verbatim excerpt from the issuer's public documentation; not a live value." },
+        }),
+    );
+    claims.push(
+      claim(`claim:${asset.id}:redemption`, objId, "redemption",
+        { terms: redemptionTerms.note, source_url: redemptionTerms.source_url },
+        "SOURCED", [snapshotId(evId)], [evId], redemptionTerms.retrieved_at,
+        { observedAt: redemptionTerms.retrieved_at }),
+    );
+  }
+  if (backingTerms) {
+    const evId = `evidence:${asset.id}:backing-terms`;
+    evidence.push(
+      ev(evId, "DOCUMENT", "issuer_docs",
+        { kind: "backing_terms", excerpt: backingTerms.excerpt, source_url: backingTerms.source_url, retrieved_at: backingTerms.retrieved_at },
+        backingTerms.retrieved_at,
+        {
+          locator: backingTerms.source_url,
+          authority: "PRIMARY_SOURCE",
+          metadata: { source_kind: "issuer_documentation", snapshot: false, snapshot_note: "Verbatim excerpt from the issuer's public documentation; not a live value." },
+        }),
+    );
+    claims.push(
+      claim(`claim:${asset.id}:backing`, objId, "backing",
+        { terms: backingTerms.note, source_url: backingTerms.source_url },
+        "SOURCED", [snapshotId(evId)], [evId], backingTerms.retrieved_at,
+        { observedAt: backingTerms.retrieved_at }),
+    );
+  }
+  if (eligibilityTerms) {
+    const evId = `evidence:${asset.id}:eligibility-terms`;
+    evidence.push(
+      ev(evId, "DOCUMENT", "issuer_docs",
+        { kind: "eligibility_terms", excerpt: eligibilityTerms.excerpt, source_url: eligibilityTerms.source_url, retrieved_at: eligibilityTerms.retrieved_at },
+        eligibilityTerms.retrieved_at,
+        {
+          locator: eligibilityTerms.source_url,
+          authority: "PRIMARY_SOURCE",
+          metadata: { source_kind: "issuer_documentation", snapshot: false, snapshot_note: "Verbatim excerpt from the issuer's public documentation; not a live value." },
+        }),
+    );
+    claims.push(
+      claim(`claim:${asset.id}:restriction`, objId, "restriction",
+        { terms: eligibilityTerms.note, source_url: eligibilityTerms.source_url },
+        "SOURCED", [snapshotId(evId)], [evId], eligibilityTerms.retrieved_at,
+        { observedAt: eligibilityTerms.retrieved_at }),
+    );
+  }
+  if (attestationAbsence) {
+    const evId = `evidence:${asset.id}:attestation-retrieval`;
+    evidence.push(
+      ev(evId, "DOCUMENT", "issuer_docs",
+        { kind: "attestation_retrieval_attempt", asset: asset.id, page: attestationAbsence.source_url, result: attestationAbsence.result, retrieved_at: attestationAbsence.retrieved_at },
+        attestationAbsence.retrieved_at,
+        {
+          locator: attestationAbsence.source_url,
+          authority: "DERIVED",
+          metadata: { source_kind: "retrieval_attempt", snapshot: false, snapshot_note: "Record of a retrieval that did not succeed; evidence that the attestation was looked for, not that it exists." },
+        }),
+    );
+    claims.push(
+      claim(`claim:${asset.id}:reserve_attestation`, objId, "reserve_attestation",
+        { attested: false, reason: attestationAbsence.note },
+        "UNKNOWN", [snapshotId(evId)], [evId], attestationAbsence.retrieved_at,
+        { observedAt: attestationAbsence.retrieved_at }),
+    );
+  }
 
   const relationships: EconomicRelationship[] = [
     {
@@ -546,11 +672,18 @@ export function buildObjectForAsset(
         id: `right:${asset.id}:redemption`,
         type: "REDEMPTION",
         holder: issuerId,
-        terms: {
-          note: "Redemption terms NOT evaluated in this build; no redemption right is asserted as verified.",
-          evaluated: false,
-        },
-        claimRefs: [],
+        terms: redemptionTerms
+          ? {
+              note: redemptionTerms.note,
+              evaluated: true,
+              source_url: redemptionTerms.source_url,
+              retrieved_at: redemptionTerms.retrieved_at,
+            }
+          : {
+              note: "Redemption terms NOT evaluated in this build; no redemption right is asserted as verified.",
+              evaluated: false,
+            },
+        claimRefs: redemptionTerms ? [`claim:${asset.id}:redemption`] : [],
       },
     ],
     obligations: [
@@ -558,11 +691,18 @@ export function buildObjectForAsset(
         id: `obligation:${asset.id}:backing`,
         type: "BACKING",
         obligor: issuerId,
-        terms: {
-          note: "Backing NOT verified in this build; no reserve attestation is bundled (see reserve_attestation: null).",
-          evaluated: false,
-        },
-        claimRefs: [],
+        terms: backingTerms
+          ? {
+              note: backingTerms.note,
+              evaluated: true,
+              source_url: backingTerms.source_url,
+              retrieved_at: backingTerms.retrieved_at,
+            }
+          : {
+              note: "Backing NOT verified in this build; no reserve attestation is bundled (see reserve_attestation: null).",
+              evaluated: false,
+            },
+        claimRefs: backingTerms ? [`claim:${asset.id}:backing`] : [],
       },
     ],
     restrictions: [
@@ -570,8 +710,10 @@ export function buildObjectForAsset(
         id: `restriction:${asset.id}:eligibility`,
         type: "ELIGIBILITY",
         scope: asset.eligibility,
-        claimRefs: [],
-        evidenceRefs: [],
+        claimRefs: eligibilityTerms ? [`claim:${asset.id}:restriction`] : [],
+        evidenceRefs: eligibilityTerms
+          ? [`evidence:${asset.id}:eligibility-terms`]
+          : [],
       },
     ],
     economics: {

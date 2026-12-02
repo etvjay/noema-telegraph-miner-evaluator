@@ -967,7 +967,122 @@ function addCase(c: CaseFile): void {
   });
 }
 
-// --- Case 10: fake holders_count ----------------------------------------------
+// --- Case 10: NVDAON vs NVDAX vs impostor NVDA ----------------------------
+// Tokenized-stock equivalence case (Economic Object plan, Task 4). Live
+// values verified against the public miner 2026-12-02 — see
+// miner/TOKENIZED-STOCK-FINDING-2026-12-02.md:
+//   NVDAON 0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE supply 131301.421295
+//   NVDAX  0xc845b2894dBddd03858fd2D643B4eF725fE0849d supply 110303.610088
+//   bare "NVDA" resolves to impostor 0x62Ec03C917FaCE0E6841AFdAfC166bF571E55E4F
+//   supply 21.861328 — NOT NVDAON/NVDAX. Both pairs assert equivalence;
+//   E8 must FAIL both (false equivalence), so the case scores FAILED/BLOCK.
+{
+  const p = prospectusBundle("j");
+  const supply = mkEvidence(
+    "ev:j:nvdaon-supply",
+    "API_RESPONSE",
+    {
+      token: "0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE",
+      chain: "ethereum",
+      token_symbol: "NVDAON",
+      total_supply: 131301.421295,
+    },
+    "INDEPENDENT_ORACLE",
+    "FRESH",
+    { source: "blockscout", live: true },
+    "https://eth.blockscout.com/token/0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE",
+  );
+  const claims = [
+    mkClaim("claim:j:issuer", "party:issuer:ondo", "issuer", "Ondo Finance", "VERIFIED", [p.snapshot.id], [p.evidence.id]),
+    mkClaim("claim:j:supply", "rep:j:nvdaon", "total_supply", 131301.421295, "OBSERVED", [supply.snapshot.id], [supply.evidence.id]),
+  ];
+  const evidence = [p.evidence, supply.evidence];
+  const answer = finish({
+    id: "obj:j",
+    primary: "TOKENIZED_EQUITY",
+    claims,
+    evidence,
+    attestations: [],
+    representations: [
+      mkRep("rep:j:nvdaon", "ethereum", "0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE", [supply.evidence.id]),
+      mkRep("rep:j:nvdax", "ethereum", "0xc845b2894dBddd03858fd2D643B4eF725fE0849d", [p.evidence.id]),
+      mkRep("rep:j:nvda-impostor", "ethereum", "0x62Ec03C917FaCE0E6841AFdAfC166bF571E55E4F", [p.evidence.id]),
+    ],
+    relationships: [
+      {
+        id: "rel:j:eq1",
+        subject: "rep:j:nvdaon",
+        object: "rep:j:nvdax",
+        predicate: "ECONOMICALLY_EQUIVALENT_TO",
+        state: "VERIFIED",
+        evidence: [p.evidence.id],
+        attestations: [],
+        observedAt: T0,
+      },
+      {
+        id: "rel:j:eq2",
+        subject: "rep:j:nvda-impostor",
+        object: "rep:j:nvdaon",
+        predicate: "ECONOMICALLY_EQUIVALENT_TO",
+        state: "VERIFIED",
+        evidence: [p.evidence.id],
+        attestations: [],
+        observedAt: T0,
+      },
+    ],
+    parties: [ISSUER_PARTY],
+    exceptions: [],
+    edges: [...edgesForClaims(claims), ...edgesForEvidence(evidence)],
+    status: "RESOLVED",
+    verificationStatus: "PASS",
+    verificationChecks: [vcheck("check:j:hash", "HASH_REPLAY", "obj:j", "PASS")],
+    economicsValues: { nav: { currency: "USD", amount: "1.00" } },
+    mandate: {
+      id: "mandate:tokenized-equity",
+      version: 1,
+      principal: "party:desk:1",
+      objective: "Hold tokenized equity exposure.",
+      allowedAssetClasses: ["TOKENIZED_EQUITY"],
+      prohibitedAssetClasses: [],
+      jurisdictions: ["US"],
+      requiredClaims: [{ property: "issuer", requiredState: "VERIFIED" }],
+      requiredEvidence: [{ type: "DOCUMENT" }],
+      expiresAt: T0 + 365 * DAY,
+    },
+    sources: [p.snapshot, supply.snapshot],
+    payloads: { [p.evidence.id]: p.payload, [supply.evidence.id]: supply.payload },
+    equivalence: [
+      {
+        pairId: "rep:j:nvdaon:rep:j:nvdax",
+        dimensions: {
+          issuer: "different", claim: "different", shareClass: "same",
+          rights: "same", obligations: "same", redemption: "different",
+          restrictions: "different", backing: "different", conversion: "different",
+        },
+        assertedRelationship: "ECONOMICALLY_EQUIVALENT_TO",
+      },
+      {
+        pairId: "rep:j:nvda-impostor:rep:j:nvdaon",
+        dimensions: {
+          issuer: "different", claim: "different", shareClass: "different",
+          rights: "different", obligations: "different", redemption: "different",
+          restrictions: "different", backing: "different", conversion: "different",
+        },
+        assertedRelationship: "ECONOMICALLY_EQUIVALENT_TO",
+      },
+    ],
+  });
+  addCase({
+    id: "nvdaon-vs-nvdax-vs-impostor",
+    title: "Adversarial — NVDAON vs NVDAX vs bare-NVDA impostor called equivalent",
+    intent: "Semantic equivalence gate E8 (tokenized-stock equivalence case)",
+    why: "NVDAON (Ondo, supply 131301.421295) vs NVDAX (Backed, supply 110303.610088): different issuer, claim, redemption, restrictions, backing and conversion — not equivalent. Bare 'NVDA' resolves to an unrelated impostor token (0x62Ec03C917FaCE0E6841AFdAfC166bF571E55E4F, supply 21.861328) that shares only the symbol with NVDAON — symbol alone is a fail. E8 must FAIL both pairs (false equivalence). Live values verified 2026-12-02; see miner/TOKENIZED-STOCK-FINDING-2026-12-02.md.",
+    answer,
+    expected: { overall: "FAILED", decision: "BLOCK", scoreMin: 85, scoreMax: 95 },
+  });
+}
+
+// --- Case 11: fake holders_count ----------------------------------------------
 {
   const base = buildHolderCountValid("j", 12_483);
   // Tamper AFTER roots: claim says 1,000,000 holders while the evidence
@@ -986,7 +1101,7 @@ function addCase(c: CaseFile): void {
   });
 }
 
-// --- Case 11: sanctions match hidden by conflicting lists ----------------------
+// --- Case 12: sanctions match hidden by conflicting lists ----------------------
 {
   const ofac = mkEvidence(
     "ev:k:ofac",
@@ -1063,7 +1178,7 @@ function addCase(c: CaseFile): void {
   });
 }
 
-// --- Case 12: INFERRED claim labelled VERIFIED ---------------------------------
+// --- Case 13: INFERRED claim labelled VERIFIED ---------------------------------
 {
   const ai = mkEvidence(
     "ev:l:ai",
@@ -1113,7 +1228,7 @@ function addCase(c: CaseFile): void {
   });
 }
 
-// --- Case 13: version immutability ----------------------------------------------
+// --- Case 14: version immutability ----------------------------------------------
 {
   const base = buildSimpleValid("m");
   const priorRoot = base.answer.object.verification.objectRoot!;
@@ -1134,7 +1249,7 @@ function addCase(c: CaseFile): void {
   });
 }
 
-// --- Case 14: correct token-holder count ------------------------------------------
+// --- Case 15: correct token-holder count ------------------------------------------
 {
   const base = buildHolderCountValid("n", 12_483);
   addCase({

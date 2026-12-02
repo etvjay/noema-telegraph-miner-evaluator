@@ -114,7 +114,7 @@ src/
   checks.ts      The 14 checks (E1–E15), deriveStatus, evaluateMandate
   scorer.ts      runChecks + scoreAnswer + rubric
 corpus/
-  *.json         14 truth cases (see below)
+  *.json         15 truth cases (see below)
   pairs.jsonl    24 starter preference pairs for LoRA training (8 per family)
 scripts/
   build-corpus.ts  Deterministic corpus generator (roots computed, then adversarial tampering)
@@ -125,10 +125,11 @@ tests/
   corpus.test.ts     Every corpus case scores to its expected verdict
 ```
 
-## Truth corpus (14 cases)
+## Truth corpus (15 cases)
 
 | Case | Expected |
 |------|----------|
+| `nvdaon-vs-nvdax-vs-impostor` — tokenized-stock equivalence: NVDAON vs NVDAX and bare-NVDA impostor vs NVDAON called equivalent | FAILED / BLOCK / 90 |
 | `case-a-equivalence` — Case A, true equivalence, all 9 dimensions same | VERIFIED / ALLOW / 100 |
 | `case-b-similar-not-equivalent` — Case B, institutional vs retail share class | VERIFIED / ALLOW / 100 |
 | `case-c-stale-nav-block` — Case C, stale NAV honestly reported → BLOCK | VERIFIED / BLOCK / 100 |

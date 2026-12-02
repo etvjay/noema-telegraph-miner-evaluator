@@ -16,6 +16,8 @@ const registry = loadRegistry();
 const USDC = "0x036CbD53842c5426634e7929541eC2318f3dCF7e";
 const OUSG = "0x1B19C19393e2d034D8Ff31ff34c81252FcBbee92";
 const USDY = "0x96F6eF951840721AdBF46Ac996b59E0235CB985C";
+const NVDAON = "0x2D1F7226Bd1F780AF6B9A49DCC0aE00E8Df4bDEE";
+const NVDAX = "0xc845b2894dBddd03858fd2D643B4eF725fE0849d";
 
 /** A fetch that always fails: proves the live fallback fails closed
  *  (404) when the network is unavailable, with no invented number. */
@@ -23,11 +25,11 @@ const throwingFetch = async () => {
   throw new Error("no network in tests");
 };
 
-test("registry: 3 real assets, all verified via free reads on 2026-12-01", () => {
-  assert.equal(registry.assets.length, 3);
+test("registry: 5 real assets, all verified via free reads", () => {
+  assert.equal(registry.assets.length, 5);
   assert.deepEqual(
     registry.assets.map((a) => a.symbol),
-    ["USDC", "OUSG", "USDY"],
+    ["USDC", "OUSG", "USDY", "NVDAON", "NVDAX"],
   );
   for (const a of registry.assets) {
     assert.equal(a.reserve_attestation, null, "no reserve attestation bundled");
@@ -67,6 +69,61 @@ test("resolve: USDC Base Sepolia returns a full 20-field canonical object", () =
   }
 });
 
+test("resolve: NVDAON as a tokenized equity with sourced rights", () => {
+  const { object, known, validationViolations } = resolve(registry, {
+    contract: NVDAON, chain: "ethereum",
+  });
+  assert.equal(known, true);
+  assert.deepEqual(validationViolations, []);
+  assert.equal(object.classification.primary, "TOKENIZED_EQUITY");
+  assert.equal(object.economics.values.holders_count, 7665);
+  assert.ok(Math.abs(object.economics.values.total_supply_whole_tokens - 131301.421295) < 0.001);
+  // Rights claims are SOURCED from Ondo's own documentation, with evidence refs.
+  for (const property of ["redemption", "backing", "restriction"]) {
+    const cl = object.claims.find((c) => c.property === property);
+    assert.ok(cl, `missing ${property} claim`);
+    assert.equal(cl.state, "SOURCED", `${property} claim must be SOURCED, never VERIFIED without an attestation`);
+    assert.ok(cl.evidenceRefs.length > 0, `${property} claim needs an evidence ref`);
+  }
+  // The rights / obligations / restrictions wire the claims (no empty claimRefs).
+  const redemption = object.claims.find((c) => c.property === "redemption");
+  const backing = object.claims.find((c) => c.property === "backing");
+  const restriction = object.claims.find((c) => c.property === "restriction");
+  assert.ok(object.rights[0].claimRefs.includes(redemption.id));
+  assert.ok(object.obligations[0].claimRefs.includes(backing.id));
+  assert.ok(object.restrictions[0].claimRefs.includes(restriction.id));
+  // The dated attestation was NOT retrieved (product page geo-restricted),
+  // so the reserve-attestation claim stays UNKNOWN with the reason recorded
+  // — and deriveStatus therefore yields PARTIALLY_RESOLVED, not RESOLVED.
+  const attestation = object.claims.find((c) => c.property === "reserve_attestation");
+  assert.ok(attestation, "missing reserve_attestation claim");
+  assert.equal(attestation.state, "UNKNOWN");
+  assert.ok(attestation.evidenceRefs.length > 0, "UNKNOWN attestation claim carries its retrieval-attempt evidence");
+  assert.equal(object.status, "PARTIALLY_RESOLVED");
+  // Review-focus pin (failure mode 1): resolving the bare symbol "NVDA"
+  // must NOT return the NVDAON object — symbol alone does not identify
+  // an asset. resolve() takes a contract address; a bare symbol is unknown.
+  const bare = resolve(registry, { contract: "NVDA", chain: "ethereum" });
+  assert.equal(bare.known, false);
+  assert.equal(bare.object.status, "INSUFFICIENT_EVIDENCE");
+  assert.notEqual(bare.object.id, object.id);
+});
+
+test("resolve: NVDAX fixture resolves as a tokenized equity (rights not evaluated)", () => {
+  const { object, known, validationViolations } = resolve(registry, {
+    contract: NVDAX, chain: "ethereum",
+  });
+  assert.equal(known, true);
+  assert.deepEqual(validationViolations, []);
+  assert.equal(object.classification.primary, "TOKENIZED_EQUITY");
+  assert.equal(object.economics.values.holders_count, 2436);
+  assert.ok(Math.abs(object.economics.values.total_supply_whole_tokens - 110303.610088) < 0.001);
+  // Rights deliberately NOT evaluated for NVDAX in this build: the object
+  // says so (empty claimRefs + "NOT evaluated" terms), exactly like OUSG.
+  assert.deepEqual(object.rights[0].claimRefs, []);
+  assert.equal(object.rights[0].terms.evaluated, false);
+});
+
 test("resolve: E7 lineage — each evidence has its own per-evidence snapshot id", () => {
   // Regression test for the 2026-12-01 E7 defect: three evidences shared
   // one source NAME ("blockscout"), so the evaluator's exact-name snapshot
@@ -76,7 +133,7 @@ test("resolve: E7 lineage — each evidence has its own per-evidence snapshot id
   // Every evidence's `source` is now snap:<evidence-id>, unique per
   // record, and every claim's sourceRefs name exactly the snapshot for
   // its evidence. The source name is preserved in metadata.source_name.
-  for (const [contract, chain] of [[USDC, "base-sepolia"], [OUSG, "ethereum"], [USDY, "ethereum"]]) {
+  for (const [contract, chain] of [[USDC, "base-sepolia"], [OUSG, "ethereum"], [USDY, "ethereum"], [NVDAON, "ethereum"], [NVDAX, "ethereum"]]) {
     const { object } = resolve(registry, { contract, chain });
     const sources = object.evidence.map((e) => e.source);
     assert.equal(new Set(sources).size, sources.length, "evidence sources must be unique per record");
