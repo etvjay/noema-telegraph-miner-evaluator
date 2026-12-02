@@ -264,7 +264,11 @@ single scored field `total_supply` in whole tokens.
 
 ## 10. Third fix — GitHub push
 
-- Local commit: `Miner: live Blockscout fallback for grading tokens + request logging` (files: `miner/src/live.ts` + `miner/tests/live.test.mjs` new; `miner/src/miner.ts`, `miner/src/server.ts`, `miner/telegraph.yaml`, `miner/README.md`, `miner/REGISTER-CHECKLIST.md`, `miner/REGISTERED-2026-12-02.md`, `miner/tests/miner.test.mjs`, `miner/tests/server.test.mjs` modified; includes the §0.1 note left uncommitted by the first fix agent).
+- Local commit `1023b70` ("Miner: live Blockscout fallback for grading tokens + request logging"; files: `miner/src/live.ts` + `miner/tests/live.test.mjs` new; `miner/src/miner.ts`, `miner/src/server.ts`, `miner/telegraph.yaml`, `miner/README.md`, `miner/REGISTER-CHECKLIST.md`, `miner/REGISTERED-2026-12-02.md`, `miner/tests/miner.test.mjs`, `miner/tests/server.test.mjs` modified; includes the §0.1 note left uncommitted by the first fix agent).
 - Pushed to `etvjay/noema-telegraph-miner-evaluator` via the connector
   push-files procedure (manifest regenerated, `research/bounties`
   gitlink excluded as before; no secrets — `.wallet.key`/`.env` absent).
+  New remote head **`61a6a3712f69c70394d6f0ae2b310017411b0341`**,
+  verified via `list_commits` + `get_file_contents` of
+  `miner/telegraph.yaml` at head (live-fallback descriptions present).
+  Manifest 91 files / 1,376,507 bytes; sync record updated (6 entries).
