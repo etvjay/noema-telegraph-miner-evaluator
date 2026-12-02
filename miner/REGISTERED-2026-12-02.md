@@ -118,3 +118,21 @@ The Anjoman dashboard flow was not performed by this task (it needs Jason's sign
 - **Allowance:** exactly 1,100,000 approved (checklist §3.3 suggests 5,000,000; exact-bond approval is the tighter equivalent and the dry-run + receipt confirm only 1,100,000 moved).
 - **No dashboard YAML-id/slug freeness check** was possible without sign-in; the chain accepted the registration with YAML id 91007 inside the YAML content. If the dashboard later reports id/slug taken, the fix is `updateMiner`, not a new registration.
 - No other transactions were sent. No keys were printed, copied, or committed. The Base Sepolia Diamond (`0x5a23…`) was never touched.
+
+## 8. Second rejection + fix (2026-12-02 ~07:27–07:50 WAT)
+
+The first fix DID pass schema validation — the devnode then graded the miner and **REJECTED** activation at 06:27:46Z. Exact reason, verbatim: "failed validation for TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL: no answer to 4 of 4 questions; at most 1 allowed. This will NOT be retried: fix the miner and re-submit the registration with updateMiner()." Grading detail: `TOKEN_HOLDER_COUNT_GENERAL` — 0 answers to 5 of 5 questions, 0 passed; `TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL` — 0 answers to 4 of 4 questions, 0 passed. Neither intent routable.
+
+### Root cause (confirmed, with evidence)
+
+The `intent_mapping` named endpoints by **bare name** (`endpoint: token-holders`, `endpoint: token-supply`), but the devnode resolves `intent_mapping.<INTENT>.endpoint` against the **declared endpoint `path`** — the official Anjoman yaml-config docs say exactly that ("Declared endpoint `path` that serves the intent", example `endpoint: /query`), and the devnode's own warnings said the mapping "names endpoint token-holders, which it does not declare as serving TOKEN_HOLDER_COUNT_GENERAL (not routed or scored for it)". The miner was never called at all: devnode record showed `fetch_attempts: 0`, and the miner answers both grading-style POSTs correctly over the public URL (holders 986,496; supply 1,106,567.138893), so this was a routing-declaration defect, not a miner failure. Cross-checks: Elcaro (active miner 406) declares no `intent_mapping` at all; the two intents' contracts (`GET /engine/v1/intents/{intent}`) match our mapping exactly (holders: request token+chain, response holders_count scored; supply: request token, response total_supply scored).
+
+### Fix applied (same task, no new bond, gas only)
+
+- Changed ONLY the two `intent_mapping.endpoint` values in `miner/telegraph.yaml`: `token-holders` → `/token-holders`, `token-supply` → `/token-supply`. Id 91007, slug, base_url, intents, minPriceUsdc, on-chain descriptions unchanged.
+- New served-bytes SHA-256: `4858c643eb6f982aec765bc670dcfd76ab2bc54abd9aa029bc9874b36baaaba4` (old: `1253f3fc…`). Served file verified byte-for-byte; health ok; public POSTs re-verified (holders 986,496; supply 1,106,567.138893).
+- New IPFS CID: `QmbRstpn1p5kDpwCRAj1qtdhKWj4wSp5KDiJJaqMxvv4KE` (pinned recursive on the VPS kubo node; DHT provider record returns our peer `12D3KooWCyCW7sThMmfdgbH8xatRhiN7m1q63LD2zKB1RZKQAMk3`; `ipfs cat` of the CID hashes to `4858c643…`).
+- **updateMiner tx `0xb9960d4bb815757ea0ee0fc5b472639500f8b1e66c1fa2713c36cb582d0431b7`**, block 12255196, status success, gas 256,035. Dry-run first returned 6319 with no revert and no USDC movement. `updateMiner(6319, "https://64-177-224-185.sslip.io/telegraph.yaml", 0x4858c643…, 0xc9360ADa…, 10000, ["TOKEN_HOLDER_COUNT_GENERAL","TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"])`. RegistrationId stays **6319**. The receipt's MinerRegistered event carries the new yamlHash `4858c643…`.
+- `getMiner(6319)` read-back after update: miner, feeAddress, minPriceUsdc 10000, yamlUrl `https://64-177-224-185.sslip.io/telegraph.yaml`, yamlHash `4858c643…`, both intents — all match ✅.
+- Wallet test USDC still **900,000** ($0.90) — no new bond was taken; only gas (~0.0000044 ETH).
+- Devnode re-check immediately after the update still showed the OLD record (yaml_hash `1253f3fc…`, same rejection text, updated_at 2026-12-02T06:27:45Z) — expected: the node reads the chain at Sepolia's safe block and had not indexed block 12255196 yet. The activation watch (every 15 min, until 12:00 WAT) will pick up the re-validation; the next check after the safe block catches up is the one that matters.

@@ -6,6 +6,13 @@
 #   placeholder base_url (https://noema-miner.example.com):
 #     04290c456c7b5df5aa9728066413c54809257817143b58315197ae63433c7e2e
 #   live base_url (https://64-177-224-185.sslip.io): see REGISTER-CHECKLIST.md
+#   1253f3fc…: same base_url + on-chain field descriptions, but
+#     intent_mapping.endpoint used bare names (token-holders /
+#     token-supply) instead of the declared endpoint paths
+#     (/token-holders / /token-supply) — the devnode could not route
+#     grading questions to the miner (0 answers, activation rejected
+#     2026-12-02 06:27:46Z). Fixed 2026-12-02: endpoint values are now
+#     the declared paths; new hash below (see REGISTERED-2026-12-02.md).
 # Recompute after ANY edit or deploy; the on-chain hash must match the
 # SERVED bytes (see REGISTER.md; the Elcaro IPFS re-serialisation trap applies).
 #
@@ -143,7 +150,7 @@ output_schema:
       description: UnixMillis when the snapshot was observed.
 intent_mapping:
   TOKEN_HOLDER_COUNT_GENERAL:
-    endpoint: token-holders
+    endpoint: /token-holders
     input:
       token:
         from: token
@@ -153,7 +160,7 @@ intent_mapping:
       holders_count:
         path: holders_count
   TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL:
-    endpoint: token-supply
+    endpoint: /token-supply
     input:
       token:
         from: token
