@@ -124,6 +124,32 @@ test("resolve: NVDAX fixture resolves as a tokenized equity (rights not evaluate
   assert.equal(object.rights[0].terms.evaluated, false);
 });
 
+test("intent: NVDAON/NVDAX answer from the labelled registry (snapshot, no live lookup)", async () => {
+  // Task 5 deployment: the fixtures are served by the registry, so the
+  // intent endpoints answer from the snapshot with the network disabled.
+  const holders = await answerHolderCount(
+    registry, { token: "NVDAON", chain: "ethereum" },
+    { fetchImpl: throwingFetch },
+  );
+  assert.equal(holders.ok, true);
+  assert.equal(holders.answer.holders_count, 7665);
+  assert.equal(holders.answer.snapshot, true);
+  assert.equal(holders.answer.token_symbol, "NVDAON");
+  const supply = await answerTotalSupply(
+    registry, { token: "NVDAX", chain: "ethereum" },
+    { fetchImpl: throwingFetch },
+  );
+  assert.equal(supply.ok, true);
+  assert.ok(Math.abs(supply.answer.total_supply - 110303.610088) < 0.001);
+  assert.equal(supply.answer.snapshot, true);
+  // Bare "NVDA" is not a registry symbol: with no network it 404s
+  // (the live path is what must 404 ambiguous_symbol; see live.test.mjs).
+  const bare = await answerTotalSupply(
+    registry, { token: "NVDA" }, { fetchImpl: throwingFetch },
+  );
+  assert.equal(bare.status, 404);
+});
+
 test("resolve: E7 lineage — each evidence has its own per-evidence snapshot id", () => {
   // Regression test for the 2026-12-01 E7 defect: three evidences shared
   // one source NAME ("blockscout"), so the evaluator's exact-name snapshot

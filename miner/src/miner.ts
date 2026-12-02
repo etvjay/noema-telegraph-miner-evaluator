@@ -12,7 +12,12 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hashEvidenceContent } from "./noema.js";
-import { resolveLive, resolveLiveHolders, type FetchImpl } from "./live.js";
+import {
+  isAmbiguousSymbol,
+  resolveLive,
+  resolveLiveHolders,
+  type FetchImpl,
+} from "./live.js";
 import {
   CLAIM_STATES,
   type Claim,
@@ -978,9 +983,14 @@ function liveFetch(opts?: AnswerOptions): FetchImpl {
  *  high-traffic tokens and fails a tight grading tolerance (fourth
  *  activation rejection, 2026-12-02). The Blockscout count is kept as
  *  fallback and cross-check (holders_count_blockscout /
- *  holders_count_etherscan in the answer). If no source has a verifiable
- *  holder count, the same 404 INSUFFICIENT_EVIDENCE as before —
- *  fail-closed is preserved, no number is ever invented. */
+ *  holders_count_etherscan in the answer). A symbol that names more
+ *  than one ERC-20 (or two sources naming two tokens) returns 404
+ *  INSUFFICIENT_EVIDENCE with reason `ambiguous_symbol` and the
+ *  candidates listed — never the first match's numbers (Task 5,
+ *  2026-12-02: bare "NVDA" used to answer the Dinari impostor).
+ *  If no source has a verifiable holder count, the same 404
+ *  INSUFFICIENT_EVIDENCE as before — fail-closed is preserved, no
+ *  number is ever invented. */
 export async function answerHolderCount(
   registry: Registry,
   input: { token?: string; chain?: string },
@@ -1021,6 +1031,22 @@ export async function answerHolderCount(
       input.chain,
     );
     if (live) {
+      if (isAmbiguousSymbol(live)) {
+        return {
+          ok: false,
+          status: 404,
+          error: {
+            error: `ambiguous symbol: ${live.symbol} names more than one ERC-20 token`,
+            intent: "TOKEN_HOLDER_COUNT_GENERAL",
+            token: input.token,
+            chain: input.chain,
+            status: "INSUFFICIENT_EVIDENCE",
+            reason: "ambiguous_symbol",
+            candidates: live.candidates,
+            note: "A symbol alone does not identify an asset; resolve by contract address. No candidate's holder count is answered.",
+          },
+        };
+      }
       return {
         ok: true,
         status: 200,
@@ -1061,7 +1087,9 @@ export async function answerHolderCount(
  *
  *  Registry hit: labelled snapshot answer (unchanged). Registry miss:
  *  live Blockscout read (see live.ts); no record -> the same 404
- *  INSUFFICIENT_EVIDENCE as before. */
+ *  INSUFFICIENT_EVIDENCE as before. A symbol that names more than one
+ *  ERC-20 returns 404 INSUFFICIENT_EVIDENCE with reason
+ *  `ambiguous_symbol` and the candidates listed (Task 5, 2026-12-02). */
 export async function answerTotalSupply(
   registry: Registry,
   input: { token?: string; chain?: string },
@@ -1103,6 +1131,22 @@ export async function answerTotalSupply(
       input.chain,
     );
     if (live) {
+      if (isAmbiguousSymbol(live)) {
+        return {
+          ok: false,
+          status: 404,
+          error: {
+            error: `ambiguous symbol: ${live.symbol} names more than one ERC-20 token`,
+            intent: "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL",
+            token: input.token,
+            chain: input.chain,
+            status: "INSUFFICIENT_EVIDENCE",
+            reason: "ambiguous_symbol",
+            candidates: live.candidates,
+            note: "A symbol alone does not identify an asset; resolve by contract address. No candidate's supply is answered.",
+          },
+        };
+      }
       return {
         ok: true,
         status: 200,

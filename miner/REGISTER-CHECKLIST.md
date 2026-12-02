@@ -337,6 +337,8 @@ block 12255594, status success, gas 256,547; registrationId stays
 yet at last check — the activation watch keeps polling. Full record:
 `miner/REGISTERED-2026-12-02.md` §11.
 
+**Update 2026-12-02 ~12:15 WAT (Task 5 — NVDAON registry + symbol disambiguation, post-activation):** miner was active (both intents approved 10:49/10:22Z). Deployed the NVDAON/NVDAX labelled entries + `ambiguous_symbol` fix (bare "NVDA" now 404s with 33 candidates instead of returning the impostor). Tests 66/66 on the VPS. New YAML SHA `78f95beb1fdc64b736e17302163d94be1461df409135a76c1e8ad8bb2df52d34`, new IPFS CID `QmNoDkrUJhi9Yfi9uZbKv5szVRbaRpc4auagMGewJfLHHh` (recursive pin, DHT provider record present). `updateMiner` tx `0x48f0aa86008e47ea3391075af13539117637a39540ae93d7da81a6d307fb397c`, block 12256347, status success, gas 256,547; registrationId stays 6319; `getMiner(6319)` confirms yamlHash `78f95beb…`. No new bond (wallet still $0.90 test USDC; gas only). Devnode still showed the old record at last check (safe-block lag) — new grading round expected. Full record: `miner/REGISTERED-2026-12-02.md` §12.
+
 **1.5 Smoke-test the public URL** (free reads).
 
 ```bash

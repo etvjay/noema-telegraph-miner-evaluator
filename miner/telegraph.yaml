@@ -35,8 +35,8 @@ name: Noema Economic Object Miner
 description: >
   Evidence-bounded Economic Object resolutions for real-world assets.
   Resolves a token contract + chain from a local, labelled fixture registry
-  (verified snapshots only — USDC on Base Sepolia, OUSG and USDY on
-  Ethereum) into a canonical Noema EconomicObject with Keccak-256 object
+  (verified snapshots only — USDC on Base Sepolia; OUSG, USDY, NVDAON and
+  NVDAX on Ethereum) into a canonical Noema EconomicObject with Keccak-256 object
   and Merkle evidence roots, and answers TOKEN_HOLDER_COUNT_GENERAL and
   TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL in exactly those intents' answer
   shapes. Tokens outside the labelled registry are resolved live at
@@ -45,8 +45,12 @@ description: >
   the token record is read from Blockscout, and holder counts are read
   from the token's chain explorer (Etherscan family) with the Blockscout
   count as fallback and cross-check (both readings carried in the
-  answer, with source and observed_at). Tokens with no ERC-20 record
-  return 404 INSUFFICIENT_EVIDENCE. Unknown tokens fail closed with
+  answer, with source and observed_at). A bare symbol that names more
+  than one ERC-20 token (or whose best-ranked CoinGecko match is obscure)
+  returns 404 INSUFFICIENT_EVIDENCE with reason ambiguous_symbol and the
+  candidates listed, instead of the first search match — resolve by
+  contract address. Tokens with no ERC-20 record return 404
+  INSUFFICIENT_EVIDENCE. Unknown tokens fail closed with
   INSUFFICIENT_EVIDENCE; no holder count, supply, reserve, audit or
   sanctions result is ever invented.
 base_url: https://64-177-224-185.sslip.io
@@ -68,7 +72,10 @@ endpoints:
       address or symbol), chain. Returns token, chain, holders_count,
       token_symbol plus source and observed_at provenance, with both the
       Etherscan and Blockscout readings (holders_count_etherscan /
-      holders_count_blockscout). Tokens with no ERC-20 record return 404
+      holders_count_blockscout). A symbol matching more than one ERC-20
+      token returns 404 INSUFFICIENT_EVIDENCE with reason
+      ambiguous_symbol (candidates listed) — resolve by contract address.
+      Tokens with no ERC-20 record return 404
       INSUFFICIENT_EVIDENCE — never an invented count.
     intents: [TOKEN_HOLDER_COUNT_GENERAL]
     params:
@@ -91,8 +98,11 @@ endpoints:
       registry, or a live Blockscout read for tokens outside the registry.
       Required body field: token (contract address or symbol);
       optional: chain. Returns total_supply plus source and observed_at
-      provenance. Tokens with no Blockscout ERC-20 record return 404
-      INSUFFICIENT_EVIDENCE — never an invented supply.
+      provenance. A symbol matching more than one ERC-20 token returns
+      404 INSUFFICIENT_EVIDENCE with reason ambiguous_symbol (candidates
+      listed) — resolve by contract address. Tokens with no Blockscout
+      ERC-20 record return 404 INSUFFICIENT_EVIDENCE — never an invented
+      supply.
     intents: [TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL]
     params:
       body:

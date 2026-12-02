@@ -453,3 +453,40 @@ round (state "cancelled", reason "registration is rejected").
   92 files / 1,415,846 bytes; sync record updated (8 entries).
 - A doc-amend push followed to record this push line itself; the
   current head is the amend push (see `list_commits`).
+
+## 12. Task 5 — NVDAON registry entries + symbol disambiguation (2026-12-02 ~12:05–12:20 WAT)
+
+Miner was **active** before this update (both intents approved and routable, decided 10:49:24Z holders / 10:22:37Z supply). This update deploys the NVDAON/NVDAX labelled registry entries and the symbol-disambiguation fix from the Economic Object reframe (plan Task 5). It is a normal post-activation update: a new grading round is expected once the devnode indexes the new YAML hash.
+
+### Deploy (VPS)
+
+- Tarball `/tmp/noema-miner.tar.gz` (40 files, first-party miner source only) **verified by the parent before deploy**: no `.wallet.key`, no `.env`; YAML inside hashes to `78f95beb…`; the 64-hex strings in WALLET.md are public tx hashes; the "private-key" hits in docs are `$MINER_PRIVATE_KEY` shell-variable references, not values.
+- Deploy hiccup (fixed, no impact): `ssh-vultr.sh` failed with "Host key verification failed" — the ssh client resolves `~/.ssh/known_hosts` via the passwd entry (`/root/.ssh/known_hosts`, empty) instead of `$HOME` (`/home/hatch/.ssh/known_hosts`, which holds the VPS keys). Fixed by copying the known_hosts file to `/root/.ssh/known_hosts` **after** verifying the server's presented ed25519 fingerprint (`SHA256:k2tyZOmR1Pjw1kk/l9yW5oaYEQTuljh/Ba3GTdmfKjQ`) matches the stored key exactly. Lesson: keep `/root/.ssh/known_hosts` in sync with `/home/hatch/.ssh/known_hosts`, or pass `-o UserKnownHostsFile` explicitly.
+- scp'd the tarball to the VPS (SHA `5f5eff6d…` matches local); stopped `noema-miner`; removed `src/ dist/ tests/ fixtures/`; extracted; `chown -R noema:noema` (CHDIR lesson); `npm install`; `npm run build` clean; **tests 66/66 on the VPS** (was 61/61 — new tests cover the disambiguation + NVDAON entries); service restarted, active, health ok. Registry now lists USDC, OUSG, USDY, **NVDAON, NVDAX**.
+
+### Public verification (assistant, over https://64-177-224-185.sslip.io)
+
+- YAML served byte-for-byte, SHA `78f95beb1fdc64b736e17302163d94be1461df409135a76c1e8ad8bb2df52d34`.
+- NVDAON by address: holders **7,665** (snapshot), supply **131,301.421295** (snapshot). NVDAX by address: supply **110,303.610088** (snapshot). NVDAON by symbol: holders 7,665 — symbol resolution works for unambiguous symbols.
+- **Bare "NVDA" — disambiguation demonstrably fixed:** HTTP **404**, `reason: ambiguous_symbol`, `status: INSUFFICIENT_EVIDENCE`, with **33 candidates** listed (including the Dinari tokenized stock and the impostor that used to be returned, supply 21.86). No candidate's holder count is answered. Before this fix the same query returned the impostor's supply (21.861328).
+- USDC holders **986,496** (snapshot, unchanged); OUSG supply **1,106,567.138893** (snapshot, unchanged); unknown token 404.
+
+### IPFS
+
+- New CID **`QmNoDkrUJhi9Yfi9uZbKv5szVRbaRpc4auagMGewJfLHHh`**, pinned recursive on the VPS kubo node; `ipfs cat` hashes back to `78f95beb…`; DHT provider record returns our peer `12D3KooWCyCW7sThMmfdgbH8xatRhiN7m1q63LD2zKB1RZKQAMk3`. (`ipfs dht findprovs` is removed in kubo 0.36 — use `ipfs routing findprovs`.)
+
+### updateMiner (no new bond, gas only)
+
+- Pre-flight: wallet ETH ~0.04999, test USDC **900,000** ($0.90), nonce 7; `getMiner(6319)` raw read-back confirmed the pre-update yamlHash `01136921…`, miner/feeAddress the wallet, minPriceUsdc 10000, yamlUrl correct.
+- Dry-run first returned **6319** with no revert. `updateMiner(6319, "https://64-177-224-185.sslip.io/telegraph.yaml", 0x78f95beb…, 0xc9360ADa…, 10000, ["TOKEN_HOLDER_COUNT_GENERAL", "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"])`.
+- **updateMiner tx `0x48f0aa86008e47ea3391075af13539117637a39540ae93d7da81a6d307fb397c`**, block **12256347**, status success, gas 256,547. Event data confirms yamlHash `78f95beb…`, registrationId 6319, minPriceUsdc 10000, yamlUrl, both intents. RegistrationId stays **6319**.
+- Wallet test USDC still **900,000** ($0.90) after the tx — no new bond; only gas. Nonce 7 → 8.
+- `getMiner(6319)` read-back confirms yamlHash `78f95beb…`, miner/feeAddress `0xc9360ADa…`, minPriceUsdc 10000.
+
+### Devnode after the update
+
+- Still shows the OLD record at last check (yaml_hash `01136921…`, activation_status **active**, updated_at 2026-12-02T10:49:27Z, holders approved 3/4, supply approved 4/5) — expected safe-block lag; the tx was mined at block 12256347 only minutes before the check. The miner stays **active** on the old record until the new grading round is decided; a new round is expected once the node indexes the new hash. Watch for the re-grading outcome before the Dec 3 submission.
+
+### GitHub push
+
+- (To be filled after the push: local commit + remote head.)

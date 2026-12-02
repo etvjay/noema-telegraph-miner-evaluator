@@ -29,6 +29,24 @@
  *  - Symbol/name -> CoinGecko first (see resolveAddressViaCoinGecko),
  *    then Blockscout search on the same instance order; an exact
  *    symbol-or-name match for an ERC-20 token wins.
+ *
+ * Symbol disambiguation (Task 5, 2026-12-02): a bare symbol is not an
+ * identifier. "NVDA" silently returned the Dinari impostor (supply
+ * 21.86) while NVDAON/NVDAX sit at other addresses — CoinGecko has
+ * three exact-"NVDA" coins (Robinhood 735, no EVM platform; Backpack
+ * 1923, Solana only; Dinari 1985, ethereum) and Blockscout's ethereum
+ * search returns 10+ exact-"NVDA" ERC-20s. A symbol is therefore
+ * answered only on a confident resolution: a CoinGecko pick ranked
+ * <= 1000 (every grading symbol measures <= 329; the Dinari pick is
+ * 1985), or a single Blockscout exact match, or a weak CoinGecko pick
+ * that agrees with the unique Blockscout match. Several distinct
+ * addresses for one symbol — or two sources naming two tokens — return
+ * { ambiguous: true, candidates } and the caller 404s with reason
+ * `ambiguous_symbol` instead of answering the first match. Exact-symbol
+ * matches against the labelled registry still answer directly, and
+ * contract addresses always answer directly. Cross-chain same-symbol
+ * tokens are NOT ambiguity: the search is first-instance-wins, so
+ * USDC/USDT on many chains still resolve.
  * A token value may carry a chain hint ("0x...:ethereum", "USDT@base");
  * the hint is honoured when present and the explicit `chain` param wins.
  *
@@ -77,6 +95,49 @@ export interface LiveHolders extends LiveToken {
   /** Blockscout holder count (may itself be null for some tokens). */
   holdersCountBlockscout: number | null;
 }
+
+/** One candidate for a symbol that names more than one ERC-20. The
+ *  candidate is an address + the source that named it — never a number.
+ *  A symbol with several candidates is ambiguity, not a first match. */
+export interface AmbiguousCandidate {
+  address: string;
+  symbol: string;
+  name?: string;
+  chain: string;
+  source: string;
+}
+
+/** A symbol lookup that resolved to more than one plausible ERC-20.
+ *  Callers 404 with reason `ambiguous_symbol` and list the candidates;
+ *  no candidate's numbers are ever answered. */
+export interface AmbiguousSymbol {
+  ambiguous: true;
+  symbol: string;
+  chain?: string;
+  candidates: AmbiguousCandidate[];
+}
+
+export function isAmbiguousSymbol(
+  v: unknown,
+): v is AmbiguousSymbol {
+  return (
+    !!v &&
+    typeof v === "object" &&
+    (v as Record<string, unknown>).ambiguous === true &&
+    Array.isArray((v as Record<string, unknown>).candidates)
+  );
+}
+
+/** A CoinGecko pick is only confident when the coin is prominent.
+ *  Measured 2026-12-02: every grading symbol resolves to a top-ranked
+ *  coin (USDC 5, USDT 3, DAI 21, LINK 17, SAFE 329; trUSD has no
+ *  CoinGecko exact-symbol match at all and resolves via Blockscout
+ *  search), while the only chain-addressable exact-"NVDA" coin is
+ *  Dinari at rank 1985. A threshold of 1000 separates the two groups
+ *  with margin on both sides. It is a heuristic, recorded as one: a
+ *  weakly-ranked pick is not trusted on its own — it must agree with
+ *  an independent Blockscout match (see lookupBySymbol). */
+export const COINGECKO_MAX_TRUSTED_RANK = 1000;
 
 export type FetchImpl = (
   url: string,
@@ -286,18 +347,20 @@ function baseFor(chain: string): string | undefined {
   return INSTANCES.find((i) => i.chain === chain)?.base;
 }
 
-/** Pick the CoinGecko coin for an exact symbol match: the best (lowest,
- *  non-null) market_cap_rank wins, so the prominent token beats obscure
- *  same-symbol coins (SAFE: the real Safe token ranks 329; the other
- *  SAFE coins rank 1158+). Unranked coins sort last; no exact symbol
- *  match -> null (never a name-only guess). */
-function pickCoinGeckoCoin(
+/** All exact-symbol CoinGecko coins for a search, best (lowest,
+ *  non-null) market_cap_rank first. Unranked coins sort last. The
+ *  caller iterates in this order: the best-ranked coin may have no
+ *  address on the requested chain (NVDA: Robinhood 735 has only a
+ *  "robinhood" platform; the chain-addressable one is Dinari, 1985),
+ *  so stopping at the first coin would miss the chain's token. No
+ *  exact symbol match -> [] (never a name-only guess). */
+function listCoinGeckoCoins(
   data: unknown,
   symbol: string,
-): { id: string } | null {
-  if (!data || typeof data !== "object") return null;
+): { id: string; rank: number | null }[] {
+  if (!data || typeof data !== "object") return [];
   const coins = (data as Record<string, unknown>).coins;
-  if (!Array.isArray(coins)) return null;
+  if (!Array.isArray(coins)) return [];
   const needle = symbol.trim().toUpperCase();
   const exact = coins.filter(
     (c): c is Record<string, unknown> =>
@@ -308,7 +371,6 @@ function pickCoinGeckoCoin(
         needle &&
       typeof (c as Record<string, unknown>).id === "string",
   );
-  if (exact.length === 0) return null;
   exact.sort((a, b) => {
     const ra = a.market_cap_rank;
     const rb = b.market_cap_rank;
@@ -316,55 +378,68 @@ function pickCoinGeckoCoin(
     const nb = typeof rb === "number" ? rb : Infinity;
     return na - nb;
   });
-  return { id: exact[0].id as string };
+  return exact.map((c) => ({
+    id: c.id as string,
+    rank: typeof c.market_cap_rank === "number" ? c.market_cap_rank : null,
+  }));
 }
 
 /** Resolve a symbol to a contract address via CoinGecko (free, keyless):
- *  search -> best-ranked exact-symbol coin -> coin detail -> the address
- *  on the requested chain's platform. Fast (~0.1 s for the search) where
- *  Blockscout's search is unusable for short, common symbols. Returns
- *  null when CoinGecko has no match, the chain has no CoinGecko platform
- *  (testnets), the detail call fails, or the rate limit (429) is hit —
- *  the caller falls back to Blockscout search. The returned address is
- *  only an identifier: the caller still verifies it against a Blockscout
- *  token record (and its symbol) before answering anything. */
+ *  search -> exact-symbol coins in rank order -> the first coin with an
+ *  address on the requested chain's platform (coin detail). Fast
+ *  (~0.1 s for the search) where Blockscout's search is unusable for
+ *  short, common symbols. Returns null when CoinGecko has no match, the
+ *  chain has no CoinGecko platform (testnets), the detail calls fail,
+ *  or the rate limit (429) is hit — the caller falls back to Blockscout
+ *  search. The returned address is only an identifier: the caller still
+ *  verifies it against a Blockscout token record (and its symbol) before
+ *  answering anything. The `rank` is returned alongside so the caller
+ *  can judge how much to trust the pick (see
+ *  COINGECKO_MAX_TRUSTED_RANK): a weakly-ranked pick must agree with an
+ *  independent Blockscout match before it is answered. */
 export async function resolveAddressViaCoinGecko(
   fetchImpl: FetchImpl,
   symbol: string,
   chain?: string,
   deadline = Date.now() + OVERALL_DEADLINE_MS,
-): Promise<{ address: string; chain: string } | null> {
+): Promise<{
+  address: string;
+  chain: string;
+  rank: number | null;
+  coinId: string;
+} | null> {
   if (Date.now() > deadline) return null;
   const normChain = chain ? normalizeChain(chain) : undefined;
   const search = await fetchJson(
     fetchImpl,
     `https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(symbol.trim())}`,
   );
-  const coin = pickCoinGeckoCoin(search, symbol);
-  if (!coin) return null;
-  if (Date.now() > deadline) return null;
-  const detail = await fetchJson(
-    fetchImpl,
-    `https://api.coingecko.com/api/v3/coins/${encodeURIComponent(coin.id)}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`,
-  );
-  if (!detail || typeof detail !== "object") return null;
-  const platforms = (detail as Record<string, unknown>).platforms;
-  if (!platforms || typeof platforms !== "object") return null;
-  const plat = platforms as Record<string, unknown>;
-  if (normChain) {
-    const key = COINGECKO_PLATFORMS[normChain];
-    if (!key) return null;
-    const addr = plat[key];
-    if (typeof addr === "string" && isContractAddress(addr)) {
-      return { address: addr, chain: normChain };
+  const coins = listCoinGeckoCoins(search, symbol);
+  for (const coin of coins) {
+    if (Date.now() > deadline) return null;
+    const detail = await fetchJson(
+      fetchImpl,
+      `https://api.coingecko.com/api/v3/coins/${encodeURIComponent(coin.id)}?localization=false&tickers=false&market_data=false&community_data=false&developer_data=false&sparkline=false`,
+    );
+    if (!detail || typeof detail !== "object") continue;
+    const platforms = (detail as Record<string, unknown>).platforms;
+    if (!platforms || typeof platforms !== "object") continue;
+    const plat = platforms as Record<string, unknown>;
+    if (normChain) {
+      const key = COINGECKO_PLATFORMS[normChain];
+      if (!key) return null;
+      const addr = plat[key];
+      if (typeof addr === "string" && isContractAddress(addr)) {
+        return { address: addr, chain: normChain, rank: coin.rank, coinId: coin.id };
+      }
+      continue;
     }
-    return null;
-  }
-  // No chain given: first platform in priority order with a valid address.
-  for (const [c, key] of Object.entries(COINGECKO_PLATFORMS)) {
-    const addr = plat[key];
-    if (typeof addr === "string" && isContractAddress(addr)) {
-      return { address: addr, chain: c };
+    // No chain given: first platform in priority order with a valid address.
+    for (const [c, key] of Object.entries(COINGECKO_PLATFORMS)) {
+      const addr = plat[key];
+      if (typeof addr === "string" && isContractAddress(addr)) {
+        return { address: addr, chain: c, rank: coin.rank, coinId: coin.id };
+      }
     }
   }
   return null;
@@ -404,14 +479,22 @@ export async function fetchEtherscanHolders(
   return { count, source: url };
 }
 
-function findSearchToken(
+/** All exact symbol-or-name ERC-20 matches in a Blockscout search
+ *  response, deduplicated by address, in result order. A symbol that
+ *  names several tokens (NVDA on ethereum: 10+ exact matches) is
+ *  ambiguity — the caller must not take the first one. */
+function findSearchTokens(
   data: unknown,
   query: string,
-): { address: string } | null {
-  if (!data || typeof data !== "object") return null;
+  chain: string,
+  base: string,
+): AmbiguousCandidate[] {
+  if (!data || typeof data !== "object") return [];
   const items = (data as Record<string, unknown>).items;
-  if (!Array.isArray(items)) return null;
+  if (!Array.isArray(items)) return [];
   const needle = query.trim().toUpperCase();
+  const out: AmbiguousCandidate[] = [];
+  const seen = new Set<string>();
   for (const item of items) {
     if (!item || typeof item !== "object") continue;
     const it = item as Record<string, unknown>;
@@ -422,10 +505,46 @@ function findSearchToken(
       typeof it.name === "string" ? it.name.toUpperCase() : "";
     const addr =
       typeof it.address_hash === "string" ? it.address_hash : "";
-    if (!addr) continue;
-    if (sym === needle || name === needle) return { address: addr };
+    if (!addr || seen.has(addr.toLowerCase())) continue;
+    if (sym !== needle && name !== needle) continue;
+    seen.add(addr.toLowerCase());
+    out.push({
+      address: addr,
+      symbol: typeof it.symbol === "string" ? it.symbol : "",
+      ...(typeof it.name === "string" ? { name: it.name } : {}),
+      chain,
+      source: `${base}/token/${addr}`,
+    });
   }
-  return null;
+  return out;
+}
+
+/** Blockscout search for a symbol, first-instance-wins: instances are
+ *  tried in priority order and the first instance that returns any
+ *  exact-symbol match decides the chain. Matches on other chains are
+ *  NOT collected — the same symbol on another chain is a different
+ *  token, and collecting them would make every multi-chain symbol
+ *  (USDC, USDT) "ambiguous". Returns the matches (possibly []) with
+ *  the instance they came from. */
+async function searchBlockscoutSymbol(
+  fetchImpl: FetchImpl,
+  symbol: string,
+  chain?: string,
+  deadline = Date.now() + OVERALL_DEADLINE_MS,
+): Promise<{ matches: AmbiguousCandidate[]; chain: string; base: string }> {
+  for (const inst of instancesFor(chain)) {
+    if (Date.now() > deadline) break;
+    const data = await fetchJson(
+      fetchImpl,
+      `${inst.base}/api/v2/search?q=${encodeURIComponent(symbol)}`,
+    );
+    const matches = findSearchTokens(data, symbol, inst.chain, inst.base);
+    if (matches.length > 0) {
+      return { matches, chain: inst.chain, base: inst.base };
+    }
+  }
+  const first = instancesFor(chain)[0];
+  return { matches: [], chain: first.chain, base: first.base };
 }
 
 export async function lookupByAddress(
@@ -451,63 +570,127 @@ export async function lookupBySymbol(
   symbol: string,
   chain?: string,
   deadline = Date.now() + OVERALL_DEADLINE_MS,
-): Promise<LiveToken | null> {
-  // CoinGecko first: Blockscout's /search is pathologically slow for
-  // short, common symbols (SAFE: 38–94 s, always past the 8 s timeout),
-  // while CoinGecko resolves the same symbol in ~0.1 s. The resolved
-  // address is verified against the Blockscout record AND its symbol, so
-  // a CoinGecko mis-resolution cannot produce a wrong-token answer.
+): Promise<LiveToken | AmbiguousSymbol | null> {
+  const needle = symbol.trim().toUpperCase();
+  // 1. CoinGecko first: Blockscout's /search is pathologically slow for
+  //    short, common symbols (SAFE: 38–94 s, always past the 8 s
+  //    timeout), while CoinGecko resolves the same symbol in ~0.1 s.
+  //    A pick is only trusted on its own when the coin is prominent
+  //    (rank <= COINGECKO_MAX_TRUSTED_RANK); a weakly-ranked pick must
+  //    agree with an independent Blockscout match (step 2) before it is
+  //    answered. The resolved address is verified against the Blockscout
+  //    record AND its symbol, so a CoinGecko mis-resolution cannot
+  //    produce a wrong-token answer on its own.
+  let cg: {
+    address: string;
+    chain: string;
+    rank: number | null;
+    coinId: string;
+  } | null = null;
   if (Date.now() <= deadline) {
-    const cg = await resolveAddressViaCoinGecko(
-      fetchImpl,
-      symbol,
-      chain,
-      deadline,
-    );
-    if (cg) {
-      const base = baseFor(cg.chain);
-      if (base) {
-        const rec = await fetchJson(
-          fetchImpl,
-          `${base}/api/v2/tokens/${cg.address}`,
-        );
-        const parsed = parseTokenRecord(rec, cg.chain, base);
-        if (
-          parsed &&
-          parsed.symbol.toUpperCase() === symbol.trim().toUpperCase()
-        ) {
-          return parsed;
-        }
+    cg = await resolveAddressViaCoinGecko(fetchImpl, symbol, chain, deadline);
+  }
+  if (cg && cg.rank !== null && cg.rank <= COINGECKO_MAX_TRUSTED_RANK) {
+    const base = baseFor(cg.chain);
+    if (base) {
+      const rec = await fetchJson(
+        fetchImpl,
+        `${base}/api/v2/tokens/${cg.address}`,
+      );
+      const parsed = parseTokenRecord(rec, cg.chain, base);
+      if (parsed && parsed.symbol.toUpperCase() === needle) {
+        return parsed;
       }
     }
+    // Trusted pick failed verification: discard it, do not trust it.
+    cg = null;
   }
-  // Fallback: Blockscout search (fast for distinctive symbols like
-  // trUSD, ~0.5 s; slow for common words, bounded by the timeout).
-  for (const inst of instancesFor(chain)) {
-    if (Date.now() > deadline) return null;
-    const data = await fetchJson(
-      fetchImpl,
-      `${inst.base}/api/v2/search?q=${encodeURIComponent(symbol)}`,
-    );
-    const hit = findSearchToken(data, symbol);
-    if (!hit) continue;
+  // 2. Blockscout search (fast for distinctive symbols like trUSD,
+  //    ~0.5 s; slow for common words, bounded by the timeout).
+  //    Several distinct addresses for one symbol is ambiguity: the
+  //    symbol does not identify an asset, so no candidate's numbers
+  //    are answered. One match that disagrees with a weak CoinGecko
+  //    pick is the same — two sources naming two tokens.
+  const bs = await searchBlockscoutSymbol(fetchImpl, symbol, chain, deadline);
+  if (bs.matches.length >= 2) {
+    const candidates = [...bs.matches];
+    if (
+      cg &&
+      !candidates.some(
+        (c) => c.address.toLowerCase() === cg.address.toLowerCase(),
+      )
+    ) {
+      const base = baseFor(cg.chain);
+      candidates.push({
+        address: cg.address,
+        symbol: needle,
+        chain: cg.chain,
+        source: base ? `${base}/token/${cg.address}` : cg.address,
+      });
+    }
+    return {
+      ambiguous: true,
+      symbol: symbol.trim(),
+      ...(chain ? { chain: normalizeChain(chain) ?? chain } : {}),
+      candidates,
+    };
+  }
+  if (bs.matches.length === 1) {
+    const only = bs.matches[0];
+    if (cg && cg.address.toLowerCase() !== only.address.toLowerCase()) {
+      const base = baseFor(cg.chain);
+      return {
+        ambiguous: true,
+        symbol: symbol.trim(),
+        ...(chain ? { chain: normalizeChain(chain) ?? chain } : {}),
+        candidates: [
+          only,
+          {
+            address: cg.address,
+            symbol: needle,
+            chain: cg.chain,
+            source: base ? `${base}/token/${cg.address}` : cg.address,
+          },
+        ],
+      };
+    }
     const rec = await fetchJson(
       fetchImpl,
-      `${inst.base}/api/v2/tokens/${hit.address}`,
+      `${bs.base}/api/v2/tokens/${only.address}`,
     );
-    const parsed = parseTokenRecord(rec, inst.chain, inst.base);
+    const parsed = parseTokenRecord(rec, bs.chain, bs.base);
     if (parsed) return parsed;
+    return null;
+  }
+  // 3. No Blockscout match: a weak CoinGecko candidate, if any, is the
+  //    only token claiming the symbol — verify it as a real ERC-20
+  //    before answering. A single obscure token is not ambiguity.
+  if (cg) {
+    const base = baseFor(cg.chain);
+    if (base) {
+      const rec = await fetchJson(
+        fetchImpl,
+        `${base}/api/v2/tokens/${cg.address}`,
+      );
+      const parsed = parseTokenRecord(rec, cg.chain, base);
+      if (parsed && parsed.symbol.toUpperCase() === needle) {
+        return parsed;
+      }
+    }
   }
   return null;
 }
 
 /** Resolve any token (contract address, symbol, or name) to a live
- *  Blockscout record, or null when no verifiable record exists. */
+ *  Blockscout record, or null when no verifiable record exists. A
+ *  symbol that names more than one ERC-20 returns an AmbiguousSymbol
+ *  instead of the first match — callers 404 with reason
+ *  `ambiguous_symbol` (see lookupBySymbol). */
 export async function resolveLive(
   fetchImpl: FetchImpl,
   token: string,
   chain?: string,
-): Promise<LiveToken | null> {
+): Promise<LiveToken | AmbiguousSymbol | null> {
   const split = splitTokenChain(token);
   const effChain = chain ?? split.chain;
   const deadline = Date.now() + OVERALL_DEADLINE_MS;
@@ -527,14 +710,17 @@ export async function resolveLive(
  *  high-traffic tokens and fails a tight grading tolerance — else the
  *  Blockscout count. Both readings are carried in the result for audit.
  *  Returns null when there is no verifiable token record, or when
- *  neither source has a holder count (the caller 404s fail-closed). */
+ *  neither source has a holder count (the caller 404s fail-closed).
+ *  Ambiguity propagates unchanged: an AmbiguousSymbol is returned as-is
+ *  and the caller 404s with reason `ambiguous_symbol`. */
 export async function resolveLiveHolders(
   fetchImpl: FetchImpl,
   token: string,
   chain?: string,
-): Promise<LiveHolders | null> {
+): Promise<LiveHolders | AmbiguousSymbol | null> {
   const live = await resolveLive(fetchImpl, token, chain);
   if (!live) return null;
+  if (isAmbiguousSymbol(live)) return live;
   const deadline = Date.now() + OVERALL_DEADLINE_MS;
   const es = await fetchEtherscanHolders(
     fetchImpl,

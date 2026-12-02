@@ -142,6 +142,13 @@ own empty repo `etvjay/Noema-telegraph` — left untouched, not used.
   failures) and 4everland timed out (504). Re-check from an unblocked
   network, or use the Anjoman dashboard's own pinning at registration
   (the dashboard offers pinning — see REGISTER-CHECKLIST.md).
+- **Latest pin (Task 5, 2026-12-02 ~12:15 WAT):** YAML SHA
+  `78f95beb…` (NVDAON/NVDAX registry + symbol disambiguation),
+  CID `QmNoDkrUJhi9Yfi9uZbKv5szVRbaRpc4auagMGewJfLHHh`, recursive
+  pin on the VPS kubo node, DHT provider record present. The
+  registration's yamlHash on-chain is `78f95beb…` (updateMiner tx
+  `0x48f0aa86…`, block 12256347); the devnode re-grading on the new
+  hash was still pending at last check.
 - **Ready on our side:** `miner/telegraph.yaml` (SHA-256
   `b0a5dbccde1697939a642fd119cd80b1462f153c68b5010a0ac9fe8ca2cd999d`,
   base_url https://64-177-224-185.sslip.io, set 2026-12-02; placeholder

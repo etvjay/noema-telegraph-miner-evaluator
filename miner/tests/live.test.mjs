@@ -407,6 +407,161 @@ test("live: resolveLiveHolders answers from Etherscan when Blockscout has no cou
   assert.equal(edge.holdersCountBlockscout, null);
 });
 
+// --- Task 5 (2026-12-02): symbol disambiguation. Bare "NVDA" must
+// 404 ambiguous_symbol instead of silently answering the first search
+// match (the Dinari impostor, supply 21.86). -------------------------
+
+const IMPOSTOR = "0x62Ec03C917FaCE0E6841AFdAfC166bF571E55E4F";
+const NVDA_OTHER = "0x6aF7A239ac21d4ab8E60cFD02B05FF130F82c138";
+const OBSCURE_ADDR = "0x1111111111111111111111111111111111111111";
+const CLASH_ADDR = "0x2222222222222222222222222222222222222222";
+
+/** CoinGecko + Blockscout stubs for the NVDA ambiguity case, from the
+ *  live data (2026-12-02): CoinGecko has three exact-"NVDA" coins
+ *  (Robinhood 735, no EVM platform; Backpack 1923, Solana only; Dinari
+ *  1985, ethereum = the impostor) and Blockscout's ethereum search
+ *  returns 10+ exact-"NVDA" ERC-20s. The plan's test named the second
+ *  candidate "NVDAON"; the live search shows NVDAON is a substring
+ *  match, not an exact-symbol match — the ambiguity that matters is
+ *  between the exact-"NVDA" tokens, so the stub uses the impostor and
+ *  a second exact-"NVDA" token. */
+function stubFetchAmbiguous(url) {
+  const u = new URL(url);
+  if (u.host === "api.coingecko.com") {
+    if (u.pathname === "/api/v3/search") {
+      const q = (u.searchParams.get("query") ?? "").toUpperCase();
+      if (q === "NVDA") {
+        return Promise.resolve(jsonResponse(200, { coins: [
+          { id: "nvidia-robinhood-tokenized-stock", name: "NVIDIA • Robinhood Token", symbol: "NVDA", market_cap_rank: 735 },
+          { id: "nvidia-backpack-securities", name: "Nvidia (Backpack Securities)", symbol: "NVDA", market_cap_rank: 1923 },
+          { id: "nvidia-dinari-tokenized-stock", name: "NVIDIA (Dinari Tokenized Stock)", symbol: "NVDA", market_cap_rank: 1985 },
+        ] }));
+      }
+      if (q === "OBSCURE") {
+        return Promise.resolve(jsonResponse(200, { coins: [
+          { id: "obscure-token", name: "Obscure Token", symbol: "OBSCURE", market_cap_rank: 5000 },
+        ] }));
+      }
+      if (q === "CLASH") {
+        return Promise.resolve(jsonResponse(200, { coins: [
+          { id: "clash-token", name: "Clash Token", symbol: "CLASH", market_cap_rank: 5000 },
+        ] }));
+      }
+      return Promise.resolve(jsonResponse(200, { coins: [] }));
+    }
+    if (u.pathname === "/api/v3/coins/nvidia-robinhood-tokenized-stock") {
+      return Promise.resolve(jsonResponse(200, {
+        id: "nvidia-robinhood-tokenized-stock", symbol: "nvda",
+        platforms: { robinhood: "0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec" },
+      }));
+    }
+    if (u.pathname === "/api/v3/coins/nvidia-backpack-securities") {
+      return Promise.resolve(jsonResponse(200, {
+        id: "nvidia-backpack-securities", symbol: "nvda",
+        platforms: { solana: "NVDA1111111111111111111111111111111111111111" },
+      }));
+    }
+    if (u.pathname === "/api/v3/coins/nvidia-dinari-tokenized-stock") {
+      return Promise.resolve(jsonResponse(200, {
+        id: "nvidia-dinari-tokenized-stock", symbol: "nvda",
+        platforms: { ethereum: IMPOSTOR.toLowerCase(), base: "0x92ecf64fdb76e60b76d78a29ad4bf9d38b7b1b97" },
+      }));
+    }
+    if (u.pathname === "/api/v3/coins/obscure-token") {
+      return Promise.resolve(jsonResponse(200, {
+        id: "obscure-token", symbol: "obscure",
+        platforms: { ethereum: OBSCURE_ADDR },
+      }));
+    }
+    if (u.pathname === "/api/v3/coins/clash-token") {
+      return Promise.resolve(jsonResponse(200, {
+        id: "clash-token", symbol: "clash",
+        platforms: { ethereum: OBSCURE_ADDR },
+      }));
+    }
+    return Promise.resolve(jsonResponse(404, { error: "coin not found" }));
+  }
+  if (u.host === "eth.blockscout.com" && u.pathname === "/api/v2/search") {
+    const q = (u.searchParams.get("q") ?? "").toUpperCase();
+    if (q === "NVDA") {
+      return Promise.resolve(jsonResponse(200, { items: [
+        { type: "token", token_type: "ERC-20", symbol: "NVDA",
+          name: "NVIDIA (Dinari Tokenized Stock)", address_hash: IMPOSTOR },
+        { type: "token", token_type: "ERC-20", symbol: "NVDA",
+          name: "NVIDIA", address_hash: NVDA_OTHER },
+      ] }));
+    }
+    if (q === "OBSCURE") {
+      return Promise.resolve(jsonResponse(200, { items: [
+        { type: "token", token_type: "ERC-20", symbol: "OBSCURE",
+          name: "Obscure Token", address_hash: OBSCURE_ADDR },
+      ] }));
+    }
+    if (q === "CLASH") {
+      return Promise.resolve(jsonResponse(200, { items: [
+        { type: "token", token_type: "ERC-20", symbol: "CLASH",
+          name: "Clash Token", address_hash: CLASH_ADDR },
+      ] }));
+    }
+    return Promise.resolve(jsonResponse(200, { items: [] }));
+  }
+  if (u.host === "eth.blockscout.com" && u.pathname.toLowerCase() === `/api/v2/tokens/${OBSCURE_ADDR.toLowerCase()}`) {
+    return Promise.resolve(jsonResponse(200, {
+      address_hash: OBSCURE_ADDR, symbol: "OBSCURE", decimals: "18",
+      total_supply: "1000000000000000000000", holders_count: "42",
+      type: "ERC-20",
+    }));
+  }
+  return Promise.resolve(jsonResponse(404, { message: "Not found" }));
+}
+
+test("live: ambiguous symbol returns INSUFFICIENT_EVIDENCE instead of the first match", async () => {
+  const found = await lookupBySymbol(stubFetchAmbiguous, "NVDA", "ethereum");
+  assert.ok(found && found.ambiguous === true, "lookupBySymbol must flag NVDA as ambiguous");
+  assert.equal(found.symbol, "NVDA");
+  const addrs = found.candidates.map((c) => c.address.toLowerCase()).sort();
+  assert.ok(addrs.includes(IMPOSTOR.toLowerCase()), "impostor must be listed as a candidate");
+  assert.ok(addrs.includes(NVDA_OTHER.toLowerCase()), "second exact-NVDA token must be listed");
+  // Neither intent endpoint answers from the first match.
+  const supply = await answerTotalSupply(
+    registry, { token: "NVDA" }, { fetchImpl: stubFetchAmbiguous },
+  );
+  assert.equal(supply.ok, false);
+  assert.equal(supply.status, 404);
+  assert.equal(supply.error.reason, "ambiguous_symbol");
+  assert.equal(supply.error.status, "INSUFFICIENT_EVIDENCE");
+  assert.ok(!JSON.stringify(supply).includes("21.861328"), "the impostor's supply must never appear in the answer");
+  const holders = await answerHolderCount(
+    registry, { token: "NVDA", chain: "ethereum" },
+    { fetchImpl: stubFetchAmbiguous },
+  );
+  assert.equal(holders.ok, false);
+  assert.equal(holders.status, 404);
+  assert.equal(holders.error.reason, "ambiguous_symbol");
+});
+
+test("live: weak CoinGecko rank + unique agreeing Blockscout match still answers", async () => {
+  // Two independent sources name the same token for one symbol: that is
+  // a single token, not ambiguity — the weak rank alone must not 404 it.
+  const found = await lookupBySymbol(stubFetchAmbiguous, "OBSCURE", "ethereum");
+  assert.ok(found && !found.ambiguous);
+  assert.equal(found.symbol, "OBSCURE");
+  assert.equal(found.address, OBSCURE_ADDR);
+});
+
+test("live: weak CoinGecko rank + disagreeing Blockscout match is ambiguous", async () => {
+  const found = await lookupBySymbol(stubFetchAmbiguous, "CLASH", "ethereum");
+  assert.ok(found && found.ambiguous === true, "two sources naming two tokens is ambiguity");
+  const addrs = found.candidates.map((c) => c.address.toLowerCase()).sort();
+  assert.ok(addrs.includes(OBSCURE_ADDR.toLowerCase()));
+  assert.ok(addrs.includes(CLASH_ADDR.toLowerCase()));
+});
+
+test("live: resolveLiveHolders propagates ambiguity instead of answering", async () => {
+  const found = await resolveLiveHolders(stubFetchAmbiguous, "NVDA", "ethereum");
+  assert.ok(found && found.ambiguous === true);
+});
+
 test("intent TOKEN_HOLDER_COUNT_GENERAL: live SAFE answer (the grading question that 404'd)", async () => {
   const out = await answerHolderCount(
     registry, { token: "SAFE", chain: "ethereum" },
