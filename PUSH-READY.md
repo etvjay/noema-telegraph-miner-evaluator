@@ -1,10 +1,10 @@
 # Push-ready — noema-telegraph-miner-evaluator
 
-Status: prepared 2026-12-01 ~22:15 WAT. **NOT pushed.** The GitHub repo
-`etvjay/noema-telegraph-miner-evaluator` does not exist yet — the GitHub
-connector cannot create repositories (POST /user/repos → 403 "Resource not
-accessible by integration", verified twice) and no Vultr/API route creates
-them either. Jason must create the repo first (Blocker 1 in BLOCKERS.md).
+Status: pushed 2026-12-02 to `etvjay/noema-telegraph-miner-evaluator`
+(main). The repo was created by Jason (the GitHub connector cannot
+create repositories — POST /user/repos → 403 "Resource not accessible
+by integration", verified twice). One quirk: the provider created an
+empty README.md ("Initial commit") on main alongside our files.
 
 ## Manifest (verified)
 
