@@ -56,7 +56,9 @@ ALLOW | BLOCK | CONDITIONAL (`noema-policy-v1`).
   Unknown contracts → 404 + `INSUFFICIENT_EVIDENCE`. OUSG vs USDY is
   deliberately NOT hard-coded as similar — unevaluated from primary docs.
 - **Registration (documented in `miner/REGISTER.md`, NOT executed):**
-  `telegraph.yaml` (SHA-256 `04290c45…c7e2e`, served byte-for-byte),
+  `telegraph.yaml` (SHA-256 `b0a5dbcc…cd999d`, live base_url
+  https://64-177-224-185.sslip.io, served byte-for-byte; placeholder
+  base_url hashed to `04290c45…c7e2e`),
   `minPriceUsdc` 10000 ($0.01 floor), auth none, id 91007, slug
   `noema-economic-object`. Steps: host YAML on IPFS / stable HTTPS, SHA-256
   of raw bytes, `registerMiner`, ~10–15 min activation, 5 graded questions

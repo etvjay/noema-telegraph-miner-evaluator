@@ -25,7 +25,7 @@ Re-check those pages before any live step — addresses and flows move.
 | `on_chain.min_price_usdc` (YAML) | `0.01` (USDC units — same price, different unit; do not confuse the two) |
 | Auth | `none` (no API key; the YAML is public, so a key must never go in it) |
 | Bond | $1.00 for the first intent + $0.10 for the second = **$1.10 test USDC** |
-| YAML (local draft) | `telegraph.yaml` in this directory. SHA-256 of the current file: `04290c456c7b5df5aa9728066413c54809257817143b58315197ae63433c7e2e` — recompute after ANY edit or deploy; the on-chain hash must match the SERVED bytes. |
+| YAML (live) | `telegraph.yaml` in this directory, served at https://64-177-224-185.sslip.io/telegraph.yaml. SHA-256 of the served bytes: `b0a5dbccde1697939a642fd119cd80b1462f153c68b5010a0ac9fe8ca2cd999d` (base_url https://64-177-224-185.sslip.io, set 2026-12-02). History: placeholder base_url (`https://noema-miner.example.com`) hashed to `04290c456c7b5df5aa9728066413c54809257817143b58315197ae63433c7e2e`. Recompute after ANY edit or deploy; the on-chain hash must match the SERVED bytes. |
 
 ## 1. ⚠️ Chain / contract discrepancy — resolve BEFORE any transaction
 

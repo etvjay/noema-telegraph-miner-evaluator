@@ -46,7 +46,7 @@ own empty repo `etvjay/Noema-telegraph` — left untouched, not used.
 - **Ready on our side:** `miner/deploy/` — deploy.sh (syntax-checked),
   Caddyfile template, HOST-SETUP.md; miner tested locally end-to-end
   on port 8081 (health, /resolve, holder/supply endpoints, YAML
-  served byte-for-byte, SHA 04290c45…).
+  served byte-for-byte, SHA b0a5dbcc…).
 
 ## 3. Fund the fresh registration wallet
 
@@ -62,6 +62,7 @@ own empty repo `etvjay/Noema-telegraph` — left untouched, not used.
   in `miner/WALLET.md`. The private key is in `miner/.wallet.key`
   (chmod 600, gitignored, never printed) — Jason should confirm he
   has a backup route for it before any bond is paid.
+- **Status 2026-12-02 — FUNDED, awaiting STOP 2:** Jason sent 0.05 Sepolia ETH (verified on-chain). His USDC send (tx `0x9639096e…f91479f`) was $20 of Circle Sepolia USDC (`0x1c7D4B19…`), the wrong token for the bond — the Diamond's `usdcToken()` is the `0xcc19…` test USDC. $2.00 of the correct test USDC was minted from the wallet itself (tx `0x917b0a69…fc7947d`), so the wallet now holds 0.05 ETH + $2.00 test USDC (+ $20 Circle USDC, unusable for the bond). The bond + registration tx still need STOP 2 approval, and registration still needs a stable host (Blocker 2) and the IPFS pin (Blocker 8) first.
 - **Ready on our side:** wallet created (cast 1.10.1), WALLET.md with
   exact amounts and verification commands; Phase 0 preflight passes
   (Diamond `0x72a70e94…`, bond quote $1.10 for 2 intents confirmed
@@ -126,21 +127,25 @@ own empty repo `etvjay/Noema-telegraph` — left untouched, not used.
   the username.
 - **Ready on our side:** nothing needed; this is a one-click action.
 
-## 8. IPFS pin for the miner YAML
+## 8. IPFS pin for the miner YAML — DONE 2026-12-02 (own kubo node; gateway check still open)
 
-- **What is blocked:** a stable, pinned copy of `miner/telegraph.yaml`
-  for registration (the node fetches the YAML and verifies its
-  SHA-256).
-- **Why:** no IPFS daemon on this VM (`ipfs` not installed) and no
-  no-key public pinning endpoint works — web3.storage returns 401
-  "No token found", Infura was unreachable (attempted 2026-12-01
-  ~22:15 WAT). Pinning needs an account/API key.
-- **What Jason must do:** provide a Pinata/web3.storage API key via
-  secure entry, or pin via the Anjoman dashboard's own flow during
-  registration (the dashboard offers pinning — see
-  REGISTER-CHECKLIST.md).
+- **What is pinned:** `miner/telegraph.yaml` (live base_url,
+  SHA-256 `b0a5dbcc…cd999d`) — CID
+  `QmQKgdPPqZeQKuZq2onom8m7EipqX8iYW3d5sTgiYz3yvN`, pinned recursive
+  on the VPS's own kubo 0.36.0 node (systemd service `ipfs`, peer
+  `12D3KooWCyCW7sThMmfdgbH8xatRhiN7m1q63LD2zKB1RZKQAMk3`, UFW 4001 open).
+  Verified: DHT provider record present, and an independent kubo node
+  fetched the CID over libp2p and hashed it to `b0a5dbcc…` — exactly
+  the live YAML. No API key or account was created.
+- **Still open:** a public-gateway fetch could not be verified from
+  this VM — the egress proxy blocks the main gateways (403 / connection
+  failures) and 4everland timed out (504). Re-check from an unblocked
+  network, or use the Anjoman dashboard's own pinning at registration
+  (the dashboard offers pinning — see REGISTER-CHECKLIST.md).
 - **Ready on our side:** `miner/telegraph.yaml` (SHA-256
-  `04290c456c7b5df5aa9728066413c54809257817143b58315197ae63433c7e2e`),
+  `b0a5dbccde1697939a642fd119cd80b1462f153c68b5010a0ac9fe8ca2cd999d`,
+  base_url https://64-177-224-185.sslip.io, set 2026-12-02; placeholder
+  base_url hashed to `04290c456c7b5df5aa9728066413c54809257817143b58315197ae63433c7e2e`),
   served byte-for-byte by the miner; checklist documents the
   re-serialisation trap (recompute the hash of the served bytes).
 

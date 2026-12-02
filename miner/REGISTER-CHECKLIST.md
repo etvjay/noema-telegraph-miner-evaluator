@@ -255,6 +255,14 @@ curl -s https://noema-miner.<domain>/telegraph.yaml | sha256sum
 curl -s https://noema-miner.<domain>/telegraph.yaml | diff - miner/telegraph.yaml && echo "served == local"
 ```
 
+**Recorded 2026-12-02 (done):** base_url set to the live URL
+`https://64-177-224-185.sslip.io`, redeployed to the Vultr VPS.
+Served-bytes SHA-256: `b0a5dbccde1697939a642fd119cd80b1462f153c68b5010a0ac9fe8ca2cd999d`
+(`0xb0a5dbcc…`). Previous value with the placeholder base_url
+(`https://noema-miner.example.com`): `04290c456c7b5df5aa9728066413c54809257817143b58315197ae63433c7e2e`.
+The served file matches the local file byte-for-byte (verified with
+`diff`, see DEPLOY-2026-12-02.md).
+
 **1.5 Smoke-test the public URL** (free reads).
 
 ```bash
@@ -304,6 +312,27 @@ intents, min price $0.01, bond $1.10 test USDC. **The next step spends
 testnet funds and creates an on-chain registration.**
 
 ### Phase 3 — Register
+
+**IPFS pin — DONE 2026-12-02 (own kubo node on the VPS).** The updated
+`telegraph.yaml` (base_url https://64-177-224-185.sslip.io, served-bytes
+SHA-256 `b0a5dbccde1697939a642fd119cd80b1462f153c68b5010a0ac9fe8ca2cd999d`)
+is pinned recursive on the VPS's kubo 0.36.0 node
+(peer `12D3KooWCyCW7sThMmfdgbH8xatRhiN7m1q63LD2zKB1RZKQAMk3`,
+systemd service `ipfs`, UFW 4001/tcp+udp open):
+- **CID:** `QmQKgdPPqZeQKuZq2onom8m7EipqX8iYW3d5sTgiYz3yvN`
+  (`ipfs://QmQKgdPPqZeQKuZq2onom8m7EipqX8iYW3d5sTgiYz3yvN`)
+- **Verified:** `ipfs routing findprovs` returns our peer (provider
+  record in the DHT); a second, independent kubo node fetched the CID
+  over libp2p Bitswap and the content hashed to `b0a5dbcc…` — exactly
+  the live YAML. Port 4001 is dialable from the public internet
+  (CONNECT 200).
+- **Not verified:** a public-gateway fetch from this VM — ipfs.io,
+  dweb.link, w3s.link and Pinata/Cloudflare gateways are blocked by
+  this VM's egress proxy (403 / connection failures), 4everland timed
+  out (504), and the check.ipfs.network page needs client-side JS.
+  If the dashboard wants a gateway URL, re-check from an unblocked
+  network or use the dashboard's own pinning at registration.
+  No API key or account was created for this pin.
 
 **3.1 Preferred: dashboard.** https://anjoman.ai/dashboard/earn —
 connect the registering wallet, paste the final YAML. It validates,

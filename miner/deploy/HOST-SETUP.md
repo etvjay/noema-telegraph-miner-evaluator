@@ -83,8 +83,10 @@ curl -s -X POST https://<domain>/token-holders \
 # expect: holders_count 986496, token_symbol USDC
 ```
 
-Note: the YAML currently served has `base_url: https://noema-miner.example.com`
-(a placeholder) and SHA-256 `04290c45…`. Before registering you MUST:
+Note: the YAML now served has `base_url: https://64-177-224-185.sslip.io`
+(the live URL, set 2026-12-02) and SHA-256 `b0a5dbcc…cd999d`. The
+placeholder `https://noema-miner.example.com` hashed to `04290c45…`.
+Before registering you MUST:
 
 1. Edit `telegraph.yaml` in the repo: set `base_url: https://<domain>`.
 2. Recompute the SHA-256 of the **served bytes**:

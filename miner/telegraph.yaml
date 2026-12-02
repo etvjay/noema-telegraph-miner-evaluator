@@ -1,9 +1,13 @@
 # Noema Economic Object Miner — Telegraph registration YAML.
 #
-# STATUS: NOT REGISTERED. This file is a local draft only. The base_url below
-# is a PLACEHOLDER — replace it with the miner's real stable public HTTPS URL
-# before registering, then recompute the SHA-256 of the SERVED bytes
-# (see REGISTER.md; the Elcaro IPFS re-serialisation trap applies).
+# STATUS: LIVE on https://64-177-224-185.sslip.io (Vultr VPS, deployed
+# 2026-12-02). base_url is the real stable public HTTPS URL.
+# SHA-256 history of the SERVED bytes:
+#   placeholder base_url (https://noema-miner.example.com):
+#     04290c456c7b5df5aa9728066413c54809257817143b58315197ae63433c7e2e
+#   live base_url (https://64-177-224-185.sslip.io): see REGISTER-CHECKLIST.md
+# Recompute after ANY edit or deploy; the on-chain hash must match the
+# SERVED bytes (see REGISTER.md; the Elcaro IPFS re-serialisation trap applies).
 #
 # Only intents this miner genuinely serves from its local, labelled fixture
 # registry are listed. ASSET_RESERVE_ATTESTATION_GENERAL,
@@ -27,7 +31,7 @@ description: >
   TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL in exactly those intents' answer
   shapes. Unknown tokens fail closed with INSUFFICIENT_EVIDENCE; no holder
   count, supply, reserve, audit or sanctions result is ever invented.
-base_url: https://noema-miner.example.com
+base_url: https://64-177-224-185.sslip.io
 auth:
   type: none
 rate_limit_per_sec: 10

@@ -191,11 +191,10 @@ counts as volume). **No transaction has been sent.**
 
 ## What is NOT done
 
-- No on-chain registration, no public host (service binds 127.0.0.1),
-  no IPFS pin, no bond paid, no API key.
-- `base_url` in `telegraph.yaml` is a placeholder
-  (`https://noema-miner.example.com`) — replace it with the real stable
-  public HTTPS URL before registering, then recompute the SHA-256.
+- No on-chain registration, no IPFS pin, no bond paid, no API key.
+  Public host is live (https://64-177-224-185.sslip.io, Vultr VPS,
+  deployed 2026-12-02); `base_url` in `telegraph.yaml` is the live URL
+  (SHA-256 `b0a5dbcc…cd999d`; placeholder hashed to `04290c45…`).
 - No live on-chain reads at request time: all numbers are labelled
   snapshots from 2026-12-01. Re-observe before relying on them; the miner
   never refreshes them itself.

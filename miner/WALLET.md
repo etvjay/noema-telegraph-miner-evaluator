@@ -21,7 +21,12 @@
 | Gas (registration tx) | well under 0.001 Sepolia ETH | 0.01 ETH covers all registration gas |
 | Evaluator bond (later, optional) | $5 test USDC + gas | only if the evaluator LoRA path is pursued |
 
-## Funding — Sepolia ETH
+## Funding — status 2026-12-02 (FUNDED)
+
+- **Sepolia ETH:** 0.05 ETH, sent by Jason 2026-12-02, verified on-chain.
+- **Test USDC (correct token, 0xcc19…):** $2.00 (2,000,000 base units), minted 2026-12-02 from the wallet itself (mint tx `0x917b0a69ce6d8ec11b4372c26a16ce133740f2bcb9df7f42ce90bf1d7fc7947d`, status success) using the wallet's own ETH for gas. Covers the $1.10 bond with margin.
+- **Note — wrong-token catch:** Jason's USDC send (tx `0x9639096e556a4e4399ab9c49e3ef4580be94b25b3ab56d7d2bfd8dc15f91479f`, block 12254751) was $20.00 of Circle Sepolia USDC (`0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238`), a different token from the Diamond's `usdcToken()` (`0xcc19…`). Both are named "USD Coin"/USDC. The $20 Circle USDC sits in the wallet but CANNOT pay the bond — only the 0xcc19… test USDC can.
+- **Still needed before the bond:** STOP 2 approval (bond + registration tx), plus a stable host URL and the IPFS pin — see REGISTER-CHECKLIST.md.
 
 The wallet starts empty. Fund it with Sepolia ETH from a faucet (testnet
 only, free). Any of these:
