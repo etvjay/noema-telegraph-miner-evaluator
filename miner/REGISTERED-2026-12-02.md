@@ -272,3 +272,170 @@ single scored field `total_supply` in whole tokens.
   verified via `list_commits` + `get_file_contents` of
   `miner/telegraph.yaml` at head (live-fallback descriptions present).
   Manifest 91 files / 1,376,507 bytes; sync record updated (6 entries).
+- **Correction (2026-12-02 ~08:20 WAT):** the line above named the
+  FIRST push of the third fix. A doc-amend re-push moved the head to
+  **`9e446981480cf9f3e195c7dc6b7c3b8e278b73f2`** (same message,
+  2026-12-02T07:35:42Z) — that was the head after the third fix. A
+  later, separate-thread push (intent-proposal record, "Docs: intent
+  proposal ECONOMIC_OBJECT_RESOLUTION_GENERAL blocked — prefix not
+  registered") then moved the head to
+  `d79629b3d640819b2c077a6e9db9b5ee66d6b6d3` (2026-12-02T07:59:12Z),
+  verified via `list_commits`.
+
+## 11. Fourth rejection + fix — CoinGecko symbol resolution + Etherscan holder counts (2026-12-02 ~08:39–08:25 WAT)
+
+Devnode, verbatim: "failed validation for TOKEN_HOLDER_COUNT_GENERAL:
+answered 3 of 4; 1 of 4 graded answers scored at least halfway from the
+known-bad to the known-good answer; needs 3. This will NOT be retried:
+fix the miner and re-submit the registration with updateMiner()."
+Grading: holders asked 4, answered 3, graded 4, passed 1, decided
+2026-12-02T07:39:15Z, attempts 1, routable false. Supply not graded this
+round (state "cancelled", reason "registration is rejected").
+
+### Root cause (confirmed, with evidence — the task's "likely gap" was WRONG)
+
+- The task's hypothesis — that the live Blockscout fallback was added to
+  the supply endpoint only — is **wrong**. `answerHolderCount` already
+  had the live fallback (`resolveLive` → Blockscout) since the third
+  fix. The holders endpoint did answer live tokens; it failed on two
+  distinct, measured causes instead.
+- Grading questions, recovered from the VPS Caddy access log
+  (`/var/log/caddy/noema-miner.log`) + the miner's journald request
+  log (the devnode never lists per-question detail — `/validation/detail`,
+  `/attempts`, `/questions`, `/engine/v1/miners/6319`,
+  `/api/validation/6319` all 404), 2026-12-02 07:38:53–59Z, Go client:
+  `trUSD`/ethereum → 200 in 626 ms; `USDC`/ethereum → 200 in 2229 ms;
+  `LINK`/ethereum → 200 in 1041 ms; `SAFE`/ethereum → 404 in 8002 ms
+  (exactly the 8 s fetch timeout). Public repro of the four questions
+  confirmed the same outcomes.
+- **Cause (a) — SAFE 404 (coverage):** Blockscout `/api/v2/search` is
+  pathologically slow for short, common symbols — timed from the VPS at
+  **37.77 s and 93.97 s for "SAFE"** — so it always trips the miner's
+  8 s per-request timeout. CoinGecko search answers the same query in
+  ~0.07 s, and its best-ranked exact-symbol match is the real Safe
+  token (rank 329; the other SAFE coins rank 1158+).
+- **Cause (b) — USDC/LINK accuracy:** Blockscout's `holders_count`
+  runs systematically above Etherscan for high-traffic tokens. Measured
+  2026-12-02 ~07:50–08:00 UTC: USDT 17,026,766 vs 15,479,211 (+10.0%),
+  LINK 1,019,415 vs 927,257 (+9.94%), DAI 803,927 vs 746,651 (+7.7%),
+  USDC/ethereum 9,626,058 vs 9,233,095 (+4.25%), WETH 3,354,308 vs
+  3,325,840 (+0.85%). Small tokens agree within 0.3% (trUSD 562 vs
+  561, SAFE 12,278 vs 12,310, USDY 1,379 vs 1,383). The one pass was
+  the near-exact trUSD answer; USDC and LINK failed a tight tolerance.
+  The devnode's reference is Etherscan-like (the canonical "current
+  holders" count), not Blockscout-like — otherwise the Blockscout
+  answers would have passed.
+- trUSD ambiguity checked: the miner's pick is Tori trUSD
+  (`0xd0580192E98eA6CEB9c7b6191Ed2E27560911697`, 562 vs Etherscan 561);
+  TrustUSD (`0xDD436a0Dce9244B36599AE7b22f0373b4e33992d`) has only
+  267/275 holders — a different magnitude — and CoinGecko's top trUSD
+  result is Tori (rank 304). The pick is the prominent token, not a
+  first-match accident.
+- Registry snapshots verified still correct, so they are unchanged:
+  USDC base-sepolia live 987,827 vs snapshot 986,496 (+0.13%); OUSG
+  live 53 = snapshot 53; USDY (real registry address
+  `0x96F6eF951840721AdBF46Ac996b59E0235CB985C`) live Blockscout 1,379 /
+  Etherscan 1,383 vs snapshot 1,375. (An early query of a mistyped
+  address `0x96F6…Ad5E00F0c31` returned 0 holders — that was the wrong
+  address, not the registry's USDY; do not confuse the two.)
+- The new code was live ~12 min before grading (updateMiner block
+  12255373 mined 07:26:12Z; grading decided 07:39:15Z), so the failure
+  is real accuracy/coverage, not a deploy-window artifact.
+
+### Fix applied (no new bond, gas only)
+
+- `miner/src/live.ts`:
+  - `resolveAddressViaCoinGecko`: symbol → contract address via
+    CoinGecko (free, keyless): search, then the best-ranked
+    exact-symbol coin (lowest non-null `market_cap_rank`; unranked
+    sort last; no exact symbol match → null, never a name-only
+    guess), then coin detail → the address on the requested chain's
+    platform. 429 / no match / testnet chain (no CoinGecko platform)
+    → null, and the caller falls back to Blockscout search.
+  - `lookupBySymbol` now tries CoinGecko first, then Blockscout
+    search. The resolved address is verified against the Blockscout
+    token record AND its symbol, so a CoinGecko mis-resolution cannot
+    produce a wrong-token answer.
+  - `fetchEtherscanHolders` + `parseEtherscanHolders`: holder count
+    from the token's Etherscan-family explorer page (stable
+    "Holders: N | As at …" string; same layout on basescan, arbiscan,
+    etc.). A 0 on the page means the explorer did not load a real
+    token record, so 0 is "no data", not an answer.
+  - `resolveLiveHolders`: the Blockscout record (which proves the
+    token is a real ERC-20) plus an Etherscan-family holder count.
+    The ANSWERED count is the Etherscan count when it could be read,
+    else the Blockscout count; both readings are carried in the
+    result for audit, never silently averaged.
+- `miner/src/miner.ts`: `answerHolderCount` uses `resolveLiveHolders`;
+  the answer carries `holders_count_etherscan` /
+  `holders_count_blockscout` alongside `source` (the URL of the source
+  that provided the answered count). Supply is unchanged (Blockscout
+  only): total supply is an exact on-chain value, identical across
+  indexers (USDT Blockscout 80,281,676,136.94473 = Etherscan
+  80,281,676,136.944737).
+- Registry snapshots unchanged. Fail-closed preserved: no ERC-20
+  record, or no holder count from either source, still 404s
+  INSUFFICIENT_EVIDENCE; nothing is cached (addresses are resolved
+  per request) and nothing is invented.
+- Tests: **59/59 pass (was 50/50)** — 9 new live tests with stub
+  fetches (CoinGecko best-rank pick incl. 429 → null and testnet →
+  null; Etherscan parse incl. 0 and no-match; SAFE via CoinGecko
+  while Blockscout search returns no match; Etherscan-primary,
+  Blockscout-fallback, and Blockscout-null-holders cases; the live
+  SAFE grading question end to end). One test-stub bug found and
+  fixed en route: CoinGecko's search param is `query`, not `q`
+  (Blockscout's is `q`).
+- YAML: only the human-readable descriptions changed (top-level and
+  the /token-holders endpoint description now state CoinGecko
+  resolution + Etherscan-family holder counts with Blockscout
+  cross-check); id 91007, slug, base_url, intents, minPriceUsdc,
+  on-chain fields unchanged.
+
+### Deploy + public verification (2026-12-02 ~08:15 WAT)
+
+- Rebuilt locally, shipped to `/opt/noema-miner` on the VPS (tarball
+  `/tmp/noema-miner.tar.gz`, no `.wallet.key`/`.env` — verified),
+  service stopped, extracted, `chown -R noema:noema /opt/noema-miner`
+  (ownership preserved — no CHDIR restart loop this time), full
+  `npm install` (typescript was absent on the VPS), build + test
+  **59/59 on the VPS**, service restarted, health ok.
+- Public checks over `https://64-177-224-185.sslip.io` — all pass:
+  health 200; YAML SHA `01136921…` (new); USDC holders 986,496
+  (snapshot); **SAFE holders 12,309 (live, Etherscan; Blockscout
+  12,277)** — the grading question that 404'd now answers;
+  **trUSD holders 561 (live, Etherscan; Blockscout 562)**;
+  **LINK holders 927,269 (live, Etherscan; Blockscout 1,019,426)**;
+  **USDC/ethereum holders 9,232,323 (live, Etherscan; Blockscout
+  9,625,283)**; USDT holders 15,478,026 (live, Etherscan; Blockscout
+  17,025,605); USDT supply 80,281,676,136.94473 (live); OUSG supply
+  1,106,567.138893 (snapshot); unknown address 404.
+- New served-bytes SHA-256:
+  `01136921d0e3d131142019fc1b37eb23e57b37f4d3cccafbffa35c78aadfb054`
+  (old: `fd998f7e…`). New IPFS CID:
+  `QmR8mH6bsLsEoGnXHUvaYMnFEwtk2xAYwCVPu4zZFnHtia` (pinned
+  recursive on the VPS kubo node; `ipfs cat` of the CID hashes to
+  `01136921…`; DHT provider record not yet visible at check time —
+  re-check later; the yamlUrl is the HTTPS URL, not `ipfs://…`, so
+  this does not block re-grading).
+- **updateMiner tx
+  `0x15806269535a52b08e59e30b570629be0caeb42d130d326421dd687dc0f0e0d8`**,
+  block 12255594, status success, gas 256,547. Dry-run first returned
+  6319 with no revert. `updateMiner(6319,
+  "https://64-177-224-185.sslip.io/telegraph.yaml", 0x01136921…,
+  0xc9360ADa…, 10000, ["TOKEN_HOLDER_COUNT_GENERAL",
+  "TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL"])`. RegistrationId stays
+  **6319**. `getMiner(6319)` read-back confirms yamlHash
+  `01136921…`, miner/feeAddress `0xc9360ADa…`, minPriceUsdc 10000,
+  yamlUrl, both intents — all match. Wallet test USDC still
+  **900,000** ($0.90) — no new bond was taken; only gas.
+- Devnode re-check immediately after the update still showed the OLD
+  record (yaml_hash `fd998f7e…`, same rejection text, updated_at
+  2026-12-02T07:39:21Z) — expected: the node reads the chain at
+  Sepolia's safe block and had not indexed block 12255594 yet. The
+  activation watch (every 15 min, until 12:00 WAT) will pick up the
+  re-grading.
+
+### GitHub push
+
+- (To be recorded after the push: commit message, remote head,
+  manifest size, verification.)

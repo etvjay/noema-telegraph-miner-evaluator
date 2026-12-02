@@ -39,10 +39,14 @@ description: >
   Ethereum) into a canonical Noema EconomicObject with Keccak-256 object
   and Merkle evidence roots, and answers TOKEN_HOLDER_COUNT_GENERAL and
   TOKEN_TOTAL_SUPPLY_VERIFY_GENERAL in exactly those intents' answer
-  shapes. Tokens outside the labelled registry are resolved with a live
-  Blockscout read for their chain at request time (source and observed_at
-  carried in the answer); tokens with no Blockscout ERC-20 record return
-  404 INSUFFICIENT_EVIDENCE. Unknown tokens fail closed with
+  shapes. Tokens outside the labelled registry are resolved live at
+  request time: symbols are resolved to contract addresses via CoinGecko
+  (best-ranked exact-symbol match) with a Blockscout search fallback,
+  the token record is read from Blockscout, and holder counts are read
+  from the token's chain explorer (Etherscan family) with the Blockscout
+  count as fallback and cross-check (both readings carried in the
+  answer, with source and observed_at). Tokens with no ERC-20 record
+  return 404 INSUFFICIENT_EVIDENCE. Unknown tokens fail closed with
   INSUFFICIENT_EVIDENCE; no holder count, supply, reserve, audit or
   sanctions result is ever invented.
 base_url: https://64-177-224-185.sslip.io
@@ -57,11 +61,15 @@ endpoints:
     description: >
       Distinct holder-address count for an ERC-20 token on a named chain,
       from a labelled Blockscout snapshot in the miner's local registry,
-      or a live Blockscout read for tokens outside the registry.
-      Required body fields: token (contract address or symbol), chain.
-      Returns token, chain, holders_count, token_symbol plus source and
-      observed_at provenance. Tokens with no Blockscout ERC-20 record
-      return 404 INSUFFICIENT_EVIDENCE — never an invented count.
+      or a live read for tokens outside the registry (symbol resolved via
+      CoinGecko with a Blockscout search fallback; holder count read from
+      the token's Etherscan-family explorer page, Blockscout count as
+      fallback and cross-check). Required body fields: token (contract
+      address or symbol), chain. Returns token, chain, holders_count,
+      token_symbol plus source and observed_at provenance, with both the
+      Etherscan and Blockscout readings (holders_count_etherscan /
+      holders_count_blockscout). Tokens with no ERC-20 record return 404
+      INSUFFICIENT_EVIDENCE — never an invented count.
     intents: [TOKEN_HOLDER_COUNT_GENERAL]
     params:
       body:

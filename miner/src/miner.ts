@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hashEvidenceContent } from "./noema.js";
-import { resolveLive, type FetchImpl } from "./live.js";
+import { resolveLive, resolveLiveHolders, type FetchImpl } from "./live.js";
 import {
   CLAIM_STATES,
   type Claim,
@@ -828,9 +828,17 @@ function liveFetch(opts?: AnswerOptions): FetchImpl {
  *  req {token, chain} -> {token, chain, holders_count, token_symbol}
  *
  *  Registry hit: labelled snapshot answer (unchanged). Registry miss:
- *  live Blockscout read for the token on its chain (see live.ts); if
- *  Blockscout has no ERC-20 record, the same 404 INSUFFICIENT_EVIDENCE
- *  as before — fail-closed is preserved, no number is ever invented. */
+ *  live resolution (see live.ts): the symbol is resolved to a contract
+ *  address via CoinGecko (best-ranked exact-symbol match) with a
+ *  Blockscout search fallback, the token record is read from Blockscout,
+ *  and the holder count is read from the token's Etherscan-family
+ *  explorer page — Blockscout's count runs 4–10% above Etherscan for
+ *  high-traffic tokens and fails a tight grading tolerance (fourth
+ *  activation rejection, 2026-12-02). The Blockscout count is kept as
+ *  fallback and cross-check (holders_count_blockscout /
+ *  holders_count_etherscan in the answer). If no source has a verifiable
+ *  holder count, the same 404 INSUFFICIENT_EVIDENCE as before —
+ *  fail-closed is preserved, no number is ever invented. */
 export async function answerHolderCount(
   registry: Registry,
   input: { token?: string; chain?: string },
@@ -865,12 +873,12 @@ export async function answerHolderCount(
     };
   }
   if (liveLookupEnabled(opts)) {
-    const live = await resolveLive(
+    const live = await resolveLiveHolders(
       liveFetch(opts),
       input.token,
       input.chain,
     );
-    if (live && live.holdersCount !== null) {
+    if (live) {
       return {
         ok: true,
         status: 200,
@@ -882,6 +890,9 @@ export async function answerHolderCount(
           source: live.source,
           observed_at: Date.now(),
           live: true,
+          // Cross-check readings (null when that source had no count).
+          holders_count_etherscan: live.holdersCountEtherscan,
+          holders_count_blockscout: live.holdersCountBlockscout,
         },
       };
     }

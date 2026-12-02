@@ -308,6 +308,35 @@ still $0.90 test USDC; gas only). Devnode had not re-indexed yet at
 last check — the activation watch keeps polling. Full record:
 `miner/REGISTERED-2026-12-02.md` §9.
 
+**Update 2026-12-02 ~08:20 WAT (CoinGecko symbol resolution +
+Etherscan holder counts):** the devnode rejected holders a fourth time
+(answered 3 of 4, passed 1, needs 3; decided 07:39:15Z). Root causes,
+both measured: (a) SAFE 404'd — Blockscout `/search` takes 38–94 s
+for "SAFE" (always past the 8 s timeout); (b) Blockscout holder counts
+run 4–10% above Etherscan for high-traffic tokens (LINK +9.94%, USDC
++4.25%), failing a tight tolerance — only the near-exact trUSD answer
+passed. Fix (`miner/src/live.ts`, `miner/src/miner.ts`): symbols
+resolve via CoinGecko first (best-ranked exact-symbol match) with a
+Blockscout search fallback; holder counts are read from the token's
+Etherscan-family explorer page, Blockscout as fallback/cross-check
+(both readings in the answer). Supply unchanged (exact on-chain).
+Tests 59/59 (was 50/50). YAML descriptions updated to say so. New
+served-bytes SHA-256:
+`01136921d0e3d131142019fc1b37eb23e57b37f4d3cccafbffa35c78aadfb054`
+(`0x01136921…`), served == local, health ok. Public checks pass:
+USDC holders 986,496 (snapshot), SAFE holders 12,309 (live),
+trUSD 561 (live), LINK 927,269 (live), USDC/ethereum 9,232,323
+(live), USDT holders 15,478,026 (live), USDT supply
+80,281,676,136.94473 (live), OUSG supply 1,106,567.138893 (snapshot),
+unknown address 404. New IPFS CID:
+`QmR8mH6bsLsEoGnXHUvaYMnFEwtk2xAYwCVPu4zZFnHtia`. `updateMiner`
+tx `0x15806269535a52b08e59e30b570629be0caeb42d130d326421dd687dc0f0e0d8`,
+block 12255594, status success, gas 256,547; registrationId stays
+6319; `getMiner(6319)` confirms yamlHash `01136921…`. No new bond
+(wallet still $0.90 test USDC; gas only). Devnode had not re-indexed
+yet at last check — the activation watch keeps polling. Full record:
+`miner/REGISTERED-2026-12-02.md` §11.
+
 **1.5 Smoke-test the public URL** (free reads).
 
 ```bash
