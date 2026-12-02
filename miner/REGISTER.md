@@ -212,10 +212,10 @@ by-slug returns whoever currently serves that slug.
 - [ ] YAML id/slug freeness confirmed in the dashboard.
 - [ ] Registering wallet + Sepolia ETH for gas + ~$1.10 test USDC bond +
       fee address.
-- [ ] Season II deadline check: the bounties README states the Season II
-      main submission deadline as **1 December 2026, 23:59 UTC** — confirm
-      whether a new miner registration is still in scope for Season II
-      before spending the bond/gas.
+- [ ] Season II deadline check: Jason confirmed Season II closes
+      **3 Dec 2026** (2026-12-02); the official timeline page still
+      said 1 Dec 2026, 23:59 UTC at last check (2026-12-02 04:49 UTC)
+      — confirm on the submission portal before spending the bond/gas.
 - [ ] Decide whether the two served intents are enough for the entry, or
       whether reserve/sanctions data should be added first (each needs a
       verified, versioned source snapshot bundled — see README "What is NOT

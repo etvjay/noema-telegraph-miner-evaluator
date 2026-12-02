@@ -134,9 +134,10 @@ change; prefer the proxy.
       2026-12-01: no `cast`/`foundryup`); install:
       `curl -L https://foundry.paradigm.xyz | bash && foundryup`
 - [ ] Node 20+ + npm on the host; `git` to clone the miner
-- [ ] Season II deadline confirmed: official deadline was 1 Dec 2026
-      23:59 UTC; Jason says it closes 3 Dec — verify on the submission
-      portal before spending anything
+- [ ] Season II deadline confirmed: Jason confirmed it closes 3 Dec
+      2026 (2026-12-02); the official timeline page still said
+      1 Dec 2026 23:59 UTC at last check (2026-12-02 04:49 UTC) —
+      verify on the submission portal before spending anything
 
 ---
 
@@ -409,8 +410,10 @@ curl -s https://devnode.telegraphprotocol.com/api/miners | grep -i noema-economi
 
 - [ ] Host option + domain (STOP 1)
 - [ ] Registering wallet + fee address (STOP 1)
-- [ ] Season II deadline: official 1 Dec 23:59 UTC vs Jason's 3 Dec —
-      confirm on the submission portal before spending the bond
+- [ ] Season II deadline: Jason confirmed 3 Dec 2026 (2026-12-02);
+      official timeline page still said 1 Dec 23:59 UTC at last check
+      (2026-12-02 04:49 UTC) — confirm on the submission portal
+      before spending the bond
 - [ ] Whether the two served intents are enough, or reserve/sanctions
       data should be added first (each needs a verified, versioned
       source snapshot bundled — see README "What is NOT done")

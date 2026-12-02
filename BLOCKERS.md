@@ -15,22 +15,19 @@ PUSH-READY.md in each workspace). No paid asks beyond the $0.02 already
 spent on 2026-12-01, no registration, no deployment, no keys printed or
 committed.
 
-## 1. GitHub repositories must be created by Jason
+## 1. ~~GitHub repositories must be created by Jason~~ — CLOSED 2026-12-02
 
-- **What is blocked:** pushing either codebase to GitHub, and therefore
-  the reviewer-access link every submission needs.
-- **Why:** the GitHub connector cannot create repositories — `POST
-  /user/repos` returns 403 "Resource not accessible by integration"
-  (App token cannot create user repos, verified twice, 2026-12-01).
-  A browser task to create them was started and then closed at Jason's
-  direction to use the connector instead.
-- **What Jason must do:** in the GitHub app or site, create two empty
-  public repos under etvjay, no README / .gitignore / license:
-  `noema-telegraph-miner-evaluator` and `noema-telegraph-app`.
-  (Alternative: let the browser create them with his GitHub sign-in.)
-- **Ready on our side:** both repos committed locally; manifests
-  verified (miner-evaluator 84 files, 1,295,083 bytes; app 15 files,
-  88,329 bytes, no secrets); one-command push in each PUSH-READY.md.
+Repos created by Jason on 2026-12-02 (public, empty) and both codebases
+pushed and verified on GitHub the same morning:
+`etvjay/noema-telegraph-miner-evaluator` (head 10a20977) and
+`etvjay/noema-telegraph-app` (head 739b20ad). The GitHub connector
+cannot create repositories — `POST /user/repos` returns 403 "Resource
+not accessible by integration" (App token cannot create user repos,
+verified twice, 2026-12-01) — which is why Jason created them himself.
+One quirk: the miner-evaluator push left a provider-created empty
+README.md ("Initial commit") on main alongside our files; harmless,
+but the repo was not quite empty at push time. Jason also created his
+own empty repo `etvjay/Noema-telegraph` — left untouched, not used.
 
 ## 2. Vultr host (public HTTPS for the miner)
 

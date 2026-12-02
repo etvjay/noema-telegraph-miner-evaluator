@@ -3,18 +3,19 @@
 Workspace: `~/workspace/noema-telegraph-miner-evaluator/`
 Status: Miner + Evaluator built and tested locally, 2026-12-01. App is PAUSED.
 
-## ⚠️ Deadline warning
+## ⚠️ Deadline note
 
-Official Season II deadline is **1 Dec 2026 23:59 UTC** (tonight, 00:59 WAT
-2 Dec). A Dec 3 extension is NOT confirmed anywhere official — treat tonight
-as the deadline for any submission.
+Season II closes **3 Dec 2026**, per Jason's confirmation (2026-12-02).
+The official timeline page still said **1 Dec 2026 23:59 UTC** at last
+check (2026-12-02 04:49 UTC), so treat the submission portal as the
+final check.
 
 **Saying this plainly: live Miner/Evaluator registration cannot realistically
-complete before tonight.** What is missing (see below) needs a public HTTPS
+complete before the 3 Dec close.** What is missing (see below) needs a public HTTPS
 host, IPFS pin / stable YAML hosting, a wallet with Sepolia ETH + test-USDC
 bond, dashboard checks, ~10–15 min activation with 5 graded questions per
 intent, and for the evaluator a trained LoRA + a hidden 30-pair competition
-that takes up to ~3.5 h to go active. What exists tonight is a tested local
+that takes up to ~3.5 h to go active. What exists now is a tested local
 build + registration documentation + a new-intent proposal — submittable as
 a Miner/Evaluator build with honest "not yet registered" status, not as a
 live registered miner/evaluator.
@@ -147,5 +148,7 @@ Diamond discrepancy via the Anjoman dashboard / integrate site; (2) approve
 a public HTTPS host + wallet + ~$1.10 test-USDC miner bond and the $5
 evaluator bond; (3) register the miner (2 served intents only) and start
 the LoRA training / evaluation-material contribution for
-TOKEN_HOLDER_COUNT. None of that should be started before the deadline
-question is settled — tonight is the official deadline.
+TOKEN_HOLDER_COUNT. The deadline question is now settled — Jason
+confirmed Season II closes 3 Dec 2026 (2026-12-02); the official
+timeline page still said 1 Dec at last check (2026-12-02 04:49 UTC),
+so confirm on the submission portal before spending the bond.
